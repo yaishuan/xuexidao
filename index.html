@@ -606,9 +606,9 @@ function css(){var s=document.createElement('style');s.textContent=
 '#xdt textarea{width:100%;box-sizing:border-box;font-size:12px;height:90px}#xdt .err{color:#d33;font-weight:700}';
 document.head.appendChild(s)}
 function shell(h){var w=$('#xdt');if(!w){w=document.createElement('div');w.id='xdt';document.body.appendChild(w)}w.innerHTML='<div class="in">'+h+'</div>'}
-function loginView(msg){shell('<div class="box"><h1>🔐 老師頁</h1><p class="sub">請輸入試算表「設定」分頁裡的「老師密碼」</p><input id="xtk" type="password" autocomplete="off"><div class="err">'+esc(msg||'')+'</div><button class="big" id="xtb">進入</button><p class="sub">只在老師自己的裝置使用，不要在學生的平板登入。</p></div>');
+function loginView(msg){shell('<div class="box"><h1>🔐 老師頁</h1><p class="sub">請輸入試算表「設定」分頁裡的「老師密碼」</p><input id="xtk" type="password" autocomplete="off"><div class="err">'+esc(msg||'')+'</div><button class="big" id="xtb">進入</button><p class="sub">只在老師自己的裝置使用，不要在學生的平板登入。</p><p><a href="#" id="xtback" style="color:#678">← 回到學生登入</a></p></div>');
   var go=function(){var k=$('#xtk').value.trim();if(!k)return;$('#xtb').textContent='讀取中…';key=k;load(true)};
-  $('#xtb').onclick=go;$('#xtk').onkeydown=function(e){if(e.key==='Enter')go()}}
+  $('#xtb').onclick=go;$('#xtback').onclick=function(e){e.preventDefault();location.hash='';location.reload()};$('#xtk').onkeydown=function(e){if(e.key==='Enter')go()}}
 function load(first){return XD.post({a:'all',key:key}).then(function(j){D=j;last=Date.now();if(first){try{localStorage.setItem(KEYK,key)}catch(e){}}render()})
   .catch(function(e){if(e&&e.code==='key'){try{localStorage.removeItem(KEYK)}catch(x){}key='';loginView(first?'密碼不對，請再看一次試算表「設定」分頁':'密碼已更改，請重新輸入')}else if(first||!D)loginView('連不上網路，請再試一次');else{var s=$('#xtu');if(s)s.textContent='（網路不穩，稍後自動再試）'}})}
 function recs(){var S=(D&&D.scores)||[];return S.map(function(r,i){var miss=[];try{miss=JSON.parse(r[12]||'[]')}catch(e){}
@@ -624,7 +624,7 @@ function render(){if(!D)return;var R=recs(),L=day==='today'?R.filter(function(r)
   var h='<h1>🔐 老師頁｜學生作答紀錄</h1><div class="bar">'+
    '<button data-tb="live" class="'+(tab==='live'?'on':'')+'">⏱️ 即時作答</button><button data-tb="kids" class="'+(tab==='kids'?'on':'')+'">👧 學生總覽</button><button data-tb="code" class="'+(tab==='code'?'on':'')+'">📋 成績碼</button>'+
    '<span style="flex:1"></span><button data-dy="today" class="'+(day==='today'?'on':'')+'">今天</button><button data-dy="all" class="'+(day==='all'?'on':'')+'">全部</button>'+
-   '<button data-x="ref">🔄 更新</button><button data-x="out">登出</button></div><p class="sub">每 30 秒自動更新・最後更新 '+hm(last)+' <span id="xtu"></span></p>';
+   '<button data-x="ref">🔄 更新</button><button data-x="home">🏝️ 學生畫面</button><button data-x="out">登出</button></div><p class="sub">每 30 秒自動更新・最後更新 '+hm(last)+' <span id="xtu"></span></p>';
   if(tab==='live'){h+=L.length?'<table><tr><th>時間</th><th>學生</th><th>單元・遊戲</th><th>一次答對</th><th>分數</th></tr>'+L.slice(0,300).map(function(r){var p=pct(r);
       return '<tr><td>'+hm(r.t)+'</td><td><b>'+esc(r.name)+'</b><div class="sub">'+esc(gr(r.grade))+(r.home?'・在家':'')+'</div></td><td>'+esc(r.ut)+'<div class="sub">'+esc(gn(r.type,r.subj))+'</div>'+
       (r.miss.length?'<div class="miss">錯／看提示：'+r.miss.slice(0,8).map(function(x){return esc(x.t||x.q||'')+(x.w?'（錯'+x.w+'）':'')+(x.h?'（提示'+x.h+'）':'')}).join('、')+'</div>':'')+
@@ -647,6 +647,7 @@ function codes(R){var U=units(),by={};U.forEach(function(u){var k=(u.subject||''
 document.addEventListener('click',function(e){var w=$('#xdt');if(!w||!w.contains(e.target))return;var b=e.target.closest('button');if(!b)return;
   if(b.dataset.tb){tab=b.dataset.tb;render()}else if(b.dataset.dy){day=b.dataset.dy;render()}
   else if(b.dataset.x==='ref'){b.textContent='更新中…';load()}
+  else if(b.dataset.x==='home'){location.hash='';location.reload()}
   else if(b.dataset.x==='out'){try{localStorage.removeItem(KEYK)}catch(x){}key='';D=null;loginView('')}
   else if(b.dataset.x==='copy'){var t=$('#xtc');t.select();var done=function(){b.textContent='✅ 已複製，請到工作室貼上'};if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(done,function(){document.execCommand('copy');done()});else{document.execCommand('copy');done()}}},true);
 document.addEventListener('DOMContentLoaded',function(){css();if(key){shell('<p>讀取中…</p>');load(true)}else loginView('');timer=setInterval(function(){if(key&&D&&!document.hidden)load()},30000)});
@@ -699,14 +700,14 @@ function css(){var s=document.createElement('style');s.textContent=
 '#xdme button{border:0;background:#ffe7a8;border-radius:999px;padding:3px 10px;margin-left:6px;font-size:14px}';
 document.head.appendChild(s)}
 function login(){var w=document.createElement('div');w.id='xdl';
-  w.innerHTML='<div class="bx"><img src="media/brand/logo.webp" alt="智慧學習島"><h2>歡迎來到學習島！</h2><p>請輸入老師給你的<b>代號</b></p><input id="xdc" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例如 a001"><div class="err" id="xde"></div><button id="xdb">進入學習島</button></div>';
+  w.innerHTML='<div class="bx"><img src="media/brand/logo.webp" alt="智慧學習島"><h2>歡迎來到學習島！</h2><p>請輸入老師給你的<b>代號</b></p><input id="xdc" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例如 a001"><div class="err" id="xde"></div><button id="xdb">進入學習島</button><p style="margin-top:18px"><a href="#teacher" id="xdtl" style="color:#678;font-size:15px">👩‍🏫 老師登入</a></p></div>';
   document.body.appendChild(w);var I=w.querySelector('#xdc'),E=w.querySelector('#xde'),B=w.querySelector('#xdb');
   function go(){var c=String(I.value||'').trim().toLowerCase();if(!c){E.textContent='請先輸入代號';return}
     B.disabled=true;B.textContent='登入中…';E.textContent='';
     post({a:'login',code:c}).then(function(j){var me={code:c,name:String(j.name),grade:String(j.grade||'')};
       try{localStorage.setItem('xd-me',JSON.stringify(me));localStorage.setItem('sped-player',me.name)}catch(e){}location.reload()})
     .catch(function(e){B.disabled=false;B.textContent='進入學習島';E.textContent=e&&e.code==='no_code'?'找不到這個代號，請再看一次或問老師':'連不上網路，請再試一次'})}
-  B.onclick=go;I.onkeydown=function(e){if(e.key==='Enter')go()};setTimeout(function(){I.focus()},100)}
+  B.onclick=go;w.querySelector('#xdtl').onclick=function(e){e.preventDefault();location.hash='#teacher';location.reload()};I.onkeydown=function(e){if(e.key==='Enter')go()};setTimeout(function(){I.focus()},100)}
 function chip(){var c=document.createElement('div');c.id='xdme';c.innerHTML='👤 <b></b><button>換人</button>';c.querySelector('b').textContent=XD.me.name;
   c.querySelector('button').onclick=function(){if(!confirm('要登出「'+XD.me.name+'」換別人嗎？'))return;try{localStorage.removeItem('xd-me');localStorage.removeItem('sped-player')}catch(e){}location.reload()};document.body.appendChild(c)}
 function out(){if(!confirm('要登出「'+XD.me.name+'」，換別人嗎？'))return;try{localStorage.removeItem('xd-me');localStorage.removeItem('sped-player')}catch(e){}location.reload()}

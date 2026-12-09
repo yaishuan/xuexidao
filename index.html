@@ -38,6 +38,8 @@ button{cursor:pointer}
 @media (prefers-color-scheme:never){:root:not([data-theme=light]) .hero{background:none}}
 :root[data-theme=nodark] .hero{background:none}
 .brand{display:flex;align-items:center;gap:12px}
+.stlink{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;margin-right:8px;border-radius:999px;background:#fff;border:3px solid #9cd3f5;color:#2f6f9a;font-weight:700;text-decoration:none;box-shadow:0 3px 0 #0001;white-space:nowrap}
+.stlink:hover{background:#e8f6ff}
 .brand h1{white-space:nowrap}
 .brand h1{margin:0;font-size:clamp(22px,4.2vw,32px);line-height:1.15;font-weight:400;color:#2f6f9a;letter-spacing:.04em;text-shadow:2px 2px 0 #fff}
 .brand p{margin:4px 0 0;color:#5a8a3a;font-size:clamp(14px,2.2vw,17px);background:#fffd;display:inline-block;padding:2px 12px;border-radius:30px}
@@ -605,12 +607,15 @@ function css(){var s=document.createElement('style');s.textContent=
 '#xdt .miss{font-size:14px;color:#a33;margin-top:4px}#xdt .box{background:#fff;border-radius:16px;padding:20px;max-width:380px;margin:60px auto;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.1)}'+
 '#xdt input{font-size:20px;padding:10px;width:100%;box-sizing:border-box;border:2px solid #9cd3f5;border-radius:12px;margin:10px 0}'+
 '#xdfab{position:fixed;right:12px;bottom:12px;z-index:9000;font-size:17px;font-weight:700;padding:12px 18px;border-radius:999px;border:0;background:#ff8a3d;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.2);cursor:pointer}'+
+'#xdst{position:fixed;right:12px;bottom:72px;z-index:9000;font-size:16px;font-weight:700;padding:10px 16px;border-radius:999px;background:#fff;color:#2f6f9a;border:3px solid #9cd3f5;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.15)}'+
+'#xdt a.xst{font-size:16px;padding:8px 14px;border-radius:12px;border:2px solid #9cd3f5;background:#fff;color:#2f6f9a;text-decoration:none;font-weight:700}'+
 '#xdt textarea{width:100%;box-sizing:border-box;font-size:12px;height:90px}#xdt .err{color:#d33;font-weight:700}';
 document.head.appendChild(s)}
 function shell(h){var w=$('#xdt');if(!w){w=document.createElement('div');w.id='xdt';document.body.appendChild(w)}w.style.display='';opened=true;w.innerHTML='<div class="in">'+h+'</div>'}
 function closeP(){var w=$('#xdt');if(w)w.style.display='none';opened=false;if(/^#teacher/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)}
 function openP(){shell('<p>讀取中…</p>');load(false)}window.XDT_open=openP;
-function fab(){var b=document.createElement('button');b.id='xdfab';b.textContent='📊 學生作答';b.onclick=openP;document.body.appendChild(b)}
+function fab(){var b=document.createElement('button');b.id='xdfab';b.textContent='📊 學生作答';b.onclick=openP;document.body.appendChild(b);
+  var a=document.createElement('a');a.id='xdst';a.href='https://claude.ai/artifact/Vpu5dsvcgwx4qJJcPqWUkQ';a.textContent='✏️ 工作室';a.title='回到工作室上傳學習單、出題';document.body.appendChild(a)}
 function loginView(msg){shell('<div class="box"><h1>🔐 老師頁</h1><p class="sub">請輸入試算表「設定」分頁裡的「老師密碼」</p><input id="xtk" type="password" autocomplete="off"><div class="err">'+esc(msg||'')+'</div><button class="big" id="xtb">進入</button><p class="sub">只在老師自己的裝置使用，不要在學生的平板登入。</p><p><a href="#" id="xtback" style="color:#678">← 回到學生登入</a></p></div>');
   var go=function(){var k=$('#xtk').value.trim();if(!k)return;$('#xtb').textContent='讀取中…';key=k;load('login')};
   $('#xtb').onclick=go;$('#xtback').onclick=function(e){e.preventDefault();location.hash='';location.reload()};$('#xtk').onkeydown=function(e){if(e.key==='Enter')go()}}
@@ -629,7 +634,7 @@ function render(){if(!D)return;var R=recs(),L=day==='today'?R.filter(function(r)
   var h='<h1>📊 學生作答紀錄</h1><div class="bar">'+
    '<button data-tb="live" class="'+(tab==='live'?'on':'')+'">⏱️ 即時作答</button><button data-tb="kids" class="'+(tab==='kids'?'on':'')+'">👧 學生總覽</button><button data-tb="code" class="'+(tab==='code'?'on':'')+'">📋 成績碼</button>'+
    '<span style="flex:1"></span><button data-dy="today" class="'+(day==='today'?'on':'')+'">今天</button><button data-dy="all" class="'+(day==='all'?'on':'')+'">全部</button>'+
-   '<button data-x="ref">🔄 更新</button><button data-x="home" class="big">✕ 回到網站</button><button data-x="out">登出老師</button></div><p class="sub">每 30 秒自動更新・最後更新 '+hm(last)+' <span id="xtu"></span></p>';
+   '<button data-x="ref">🔄 更新</button><button data-x="home" class="big">✕ 回到網站</button><a class="xst" href="https://claude.ai/artifact/Vpu5dsvcgwx4qJJcPqWUkQ">✏️ 工作室・上傳學習單</a><button data-x="out">登出老師</button></div><p class="sub">每 30 秒自動更新・最後更新 '+hm(last)+' <span id="xtu"></span></p>';
   if(tab==='live'){h+=L.length?'<table><tr><th>時間</th><th>學生</th><th>單元・遊戲</th><th>一次答對</th><th>分數</th></tr>'+L.slice(0,300).map(function(r){var p=pct(r);
       return '<tr><td>'+hm(r.t)+'</td><td><b>'+esc(r.name)+'</b><div class="sub">'+esc(gr(r.grade))+(r.home?'・在家':'')+'</div></td><td>'+esc(r.ut)+'<div class="sub">'+esc(gn(r.type,r.subj))+'</div>'+
       (r.miss.length?'<div class="miss">錯／看提示：'+r.miss.slice(0,8).map(function(x){return esc(x.t||x.q||'')+(x.w?'（錯'+x.w+'）':'')+(x.h?'（提示'+x.h+'）':'')}).join('、')+'</div>':'')+
@@ -1052,7 +1057,7 @@ function homeClassic(){
   const catnav=V.subj==='strategy'?'':V.subj==='chinese'?`<nav class="catnav"><button class="cpk ${cm?'':'on'}" data-cmode="">📚 課文單元<small>${inSub.length}</small></button><button class="cpk idvc ${cm?'on':''}" data-cmode="idv">🎬 延伸成語動畫<small>${nIdv}</small></button></nav>`:V.subj==='strategy'?`<nav class="catnav"><button class="cpk ${!stc?'on':''}" data-stcat="">全部<small>${inSub.length}</small></button>${STCAT.map(([k,n])=>{const c=inSub.filter(u=>u.domain===k).length;return `<button class="cpk ${stc===k?'on':''} ${c?'':'zero'}" data-stcat="${k}">${STI[k]?STI[k][0]+' ':''}${n.replace(/策略$/,'')}<small>${c}</small></button>`}).join('')}</nav>`:'';
   const subnav=`<nav class="subtabs">${SUBS[V.subj].filter(x=>!lk||lk.includes(x[0])).concat(hasNone?[['','未分類']]:[]).map(([k,n])=>`<button class="stab ${k===cur?'on':''}" data-sub="${k}">${n}<small>${all.filter(u=>(keys.includes(subOf(u))?subOf(u):'')===k).length}</small></button>`).join('')}</nav>`;
   return `<header class="hero"><div class="top"><div class="brand"><img class="mark" src="media/brand/owl.webp" alt=""><div><h1>松山國小智慧學習島</h1><p>探索多元・自信成長・發現可能</p></div></div>
-  ${LOCK?`<span class="lockchip">${esc(lockName())}專區</span>`:OWN===true?`<label class="sw"><input type="checkbox" id="tmode" ${V.teacher?'checked':''}><span></span>老師模式</label>`:''}</div><div class="logowrap"><img class="logo" src="media/brand/logo.webp" alt="松山國小智慧學習島：探索多元・自信成長・發現可能"></div><div class="grassline"></div></header>
+  ${LOCK?`<span class="lockchip">${esc(lockName())}專區</span>`:OWN===true?`<a class="stlink" href="https://yaishuan.github.io/xuexidao/#teacher" title="打開學生網站的老師頁">🌐 學生網站</a><label class="sw"><input type="checkbox" id="tmode" ${V.teacher?'checked':''}><span></span>老師模式</label>`:''}</div><div class="logowrap"><img class="logo" src="media/brand/logo.webp" alt="松山國小智慧學習島：探索多元・自信成長・發現可能"></div><div class="grassline"></div></header>
   <nav class="tabs">${Object.keys(SUBJ).filter(k=>!LOCK||LOCK[k]).map(k=>`<button class="tab ${k===V.subj?'on':''}" data-subjbtn="${k}" data-k="${k}">${SUBJ[k]}<small>${k==='strategy'?new Set(S.units.filter(u=>u.subject===k&&(!LOCK||LOCK[k].includes(subOf(u)))).map(u=>subOf(u)+'|'+lsnOf(u))).size+' 課':S.units.filter(u=>u.subject===k&&(!LOCK||LOCK[k].includes(subOf(u)))&&gradeOK(u)).length+' 個單元'}</small></button>`).join('')}</nav>
   ${subnav}${catnav}${V.teacher&&!LOCK?`<div class="tbtns">${DB?`<button class="btn big" data-act="scores">成績紀錄</button><button class="btn big" data-act="ana">📊 學習分析</button><button class="btn big" data-act="rank">排行榜（給全班看）</button>`:''}</div>`+parentBox()+zyFixBox():''}
   ${V.subj==='strategy'?`<main class="band">${lsnHome(inSub,cur)}</main>`:cm?`<main class="band">${idvHome(list)}</main>`:`<main class="band"><div class="grid">
@@ -3048,7 +3053,7 @@ function mapOn(){return !V.teacher&&!(LOCK&&LOCK._u)}
 function regCount(k){const lk=LOCK&&LOCK[k];return k==='strategy'?new Set(S.units.filter(u=>u.subject===k&&(!lk||lk.includes(subOf(u)))).map(u=>subOf(u)+'|'+lsnOf(u))).size:S.units.filter(u=>u.subject===k&&(!lk||lk.includes(subOf(u)))).length}
 function stopCount(k,g){return k==='strategy'?new Set(S.units.filter(u=>u.subject===k&&subOf(u)===g).map(lsnOf)).size:S.units.filter(u=>u.subject===k&&subOf(u)===g).length}
 function mapHead(){return `<header class="mhead"><div class="brand"><img class="mark" src="media/brand/owl.webp" alt=""><div><h1>松山國小智慧學習島</h1><p>探索多元・自信成長・發現可能</p></div></div>
-  <div class="row">${nameOK()?`<button class="btn" data-gd="who">👤 ${V.player?esc(V.player):'選我的名字'}</button>`:''}${LOCK?`<span class="lockchip">${esc(lockName())}專區</span>`:OWN===true?`<label class="sw"><input type="checkbox" id="tmode" ${V.teacher?'checked':''}><span></span>老師模式</label>`:''}</div></header>`}
+  <div class="row">${nameOK()?`<button class="btn" data-gd="who">👤 ${V.player?esc(V.player):'選我的名字'}</button>`:''}${LOCK?`<span class="lockchip">${esc(lockName())}專區</span>`:OWN===true?`<a class="stlink" href="https://yaishuan.github.io/xuexidao/#teacher" title="打開學生網站的老師頁">🌐 學生網站</a><label class="sw"><input type="checkbox" id="tmode" ${V.teacher?'checked':''}><span></span>老師模式</label>`:''}</div></header>`}
 const tree=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s||1})"><rect x="-4" y="0" width="8" height="18" rx="3" fill="#a5835f"/><circle cy="-8" r="20" fill="#93c47d"/><circle cx="-11" cy="2" r="13" fill="#86ba6f"/><circle cx="12" cy="1" r="14" fill="#a2cf8b"/></g>`;
 const house=(x,y,c)=>`<g transform="translate(${x} ${y})"><rect x="-22" y="-20" width="44" height="34" rx="4" fill="#fbf4e6" stroke="#d9c8a8" stroke-width="2"/><path d="M-28 -18 L0 -42 L28 -18Z" fill="${c}"/><rect x="-6" y="-2" width="12" height="16" rx="2" fill="#c9a27a"/><rect x="-17" y="-12" width="9" height="8" fill="#cfe6f3"/></g>`;
 const hill=(x,y,w,c)=>`<path d="M${x-w} ${y} Q${x} ${y-w*1.1} ${x+w} ${y}Z" fill="${c}"/>`;

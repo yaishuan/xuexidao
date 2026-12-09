@@ -433,6 +433,9 @@ button{cursor:pointer}
 .idvi.off{background:#c9bfa8}
 .lsntop{display:flex;flex-wrap:wrap;gap:10px;max-width:1240px;margin:0 auto 14px}
 .lsncard .tian{font-size:64px}
+.upst{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;border-radius:10px;padding:2px 8px}.upst.ok{background:#e3f4dc;color:#3f7d2f}.upst.no{background:#fdeedd;color:#9a5a12}
+.cnst{margin-top:14px;border-top:2px dashed #e6dcc4;padding-top:12px}
+.upnote{max-width:1240px;margin:0 auto 12px;background:#fdeedd;color:#7a4a10;border-radius:12px;padding:10px 14px}
 .lsnsub{max-width:1240px;margin:0 auto 10px}.lsnh{max-width:1240px;margin:0 auto 12px;font-size:22px}
 .stgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;max-width:1240px;margin:0 auto}
 .sttile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;min-height:150px;padding:16px;border-radius:22px;border:2px solid var(--line);background:var(--tc,#fff);cursor:pointer;box-shadow:0 5px 0 #0000000f;color:var(--ink)}
@@ -1754,7 +1757,7 @@ function editor(){
    <p id="attMsg" class="sub">${esc(V.attMsg)}</p>`:''}
   </div>
    <h4><span class="stepn">③</span> 出題</h4><p class="sub">AI 會一起參考上面的學習單和附檔。${V.att&&V.att.files.length?`（目前有 ${V.att.files.length} 個附檔）`:''}</p>
-   ${d.subject==='strategy'?stEdBox(d):`<div class="row"><button class="btn big" id="aiGo">自動做成遊戲</button><span id="aiMsg" class="sub" style="margin:0">${esc(V.aiMsg)}</span></div>`}</section>
+   ${d.subject==='strategy'?stEdBox(d):`<div class="row"><button class="btn big" id="aiGo">自動做成遊戲</button><span id="aiMsg" class="sub" style="margin:0">${esc(V.aiMsg)}</span></div>${cnStBox(d)}`}</section>
   <section class="box"><h3>課文影片</h3>
    <p class="sub">上傳課文影片檔（mp4、mov、webm，20MB 以內），學生就能在「課文影片」分頁觀看。</p>
    ${V.proc.vurl||hasMp4(d)?`<video class="lessonvid" src="${esc(V.proc.vurl||sheetSrc(d.mp4))}" controls playsinline preload="metadata"></video><div class="row"><span class="sub" style="margin:0">${esc(V.proc.vfile?V.proc.vfile.name+'（按「儲存單元」後上傳）':(d.mp4.name||'已上傳的影片'))}</span><button class="x" data-act="delmp4">移除影片</button></div>`:''}
@@ -2194,6 +2197,7 @@ async function saveUnit(btn){
   d.updated=Date.now();if(d.subject==='strategy')d.stSheet=stClean(d.stSheet);else delete d.stSheet;
   const i=S.units.findIndex(u=>u.id===d.id);if(i>=0)S.units[i]=d;else S.units.push(d);
   if(d.subject==='strategy'&&V.extra&&V.extra.length){let k=1;for(const x of V.extra){x.games=clean(x.games,'strategy');x.stSheet=stClean(x.stSheet);x.updated=d.updated-k++;if(d.sheetText)x.sheetText=d.sheetText;S.units.push(norm(x))}V.extra=[]}
+  if(d.subject==='chinese'&&V.extra&&V.extra.length){let k=1;for(const x of V.extra){x.lsn=d.title;x.grade=d.grade;x.src=d.id;x.games=clean(x.games,'strategy');x.stSheet=stClean(x.stSheet);x.updated=d.updated-k++;if(d.sheetText)x.sheetText=d.sheetText;S.units=S.units.filter(u=>!(u.subject==='strategy'&&u.src===d.id&&u.domain===x.domain));S.units.push(norm(x))}toast('國語和學習策略都已加入');V.extra=[]}
   V.subj=d.subject;const sk=subOf(d);V.sub[d.subject]=SUBS[d.subject].some(x=>x[0]===sk)?sk:'';store();if(d.subject==='strategy'){V.lsn={g:String(d.grade||''),name:lsnOf(d),cat:''};V.view='slesson'}else V.view='home';render();
   const ok=await save('單元已儲存');
   if(ok&&ASSETS)for(const id of V.removed){try{await ASSETS.delete(id)}catch(e){}}
@@ -2363,6 +2367,37 @@ async function stPdf(u,btn){
 }
 function stPreview(u){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="mbox wide stpv"><div class="row end"><button class="btn" data-m="w">下載 Word</button><button class="btn" data-m="a">解答版</button><button class="btn big" data-m="x">關閉</button></div><div class="swscroll"><div class="stsw">${stBody(u,false)}</div></div></div>`;
   m.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b&&e.target!==m)return;const k=b&&b.dataset.m;if(k==='w')stWord(u,false);else if(k==='a')stWord(u,true);else m.remove()});document.body.appendChild(m)}
+function cnStBox(d){if(d.subject!=='chinese'||!SUBS.strategy.some(x=>x[0]===String(d.grade||'')))return '';
+  const sel=V.stSel||(V.stSel=stFor(d.grade).map(x=>x[0])),old=S.units.filter(u=>u.subject==='strategy'&&u.src===d.id);
+  return `<div class="cnst"><h4>📚 一起做成學習策略（選填）</h4><p class="sub">用這一課同一份學習單和附檔，依下面勾選的學習策略分類，各做一組新的題目和一份新的策略學習單，放進「學習策略」的「${esc(d.title||'這一課')}」。每種約半分鐘到一分鐘。做好後按最下面的「儲存單元」，國語和學習策略會一起存好。${old.length?`<br>這一課之前已經用國語學習單做過 ${old.length} 種學習策略；再做一次會換成新的。`:''}</p>
+  <div class="stpicks">${stFor(d.grade).map(([k,n])=>`<button class="stpk ${sel.includes(k)?'on':''}" data-stpick="${k}">${STI[k]?STI[k][0]:''} ${n}</button>`).join('')}</div>
+  <div class="row"><button class="btn big" id="cnStGo" ${sel.length?'':'disabled'}>做成 ${sel.length} 種學習策略</button><span id="cnStMsg" class="sub" style="margin:0">${esc(V.cnStMsg||'')}</span></div>
+  ${V.extra&&V.extra.length?`<div class="exlist"><p class="sub"><b>按「儲存單元」時，會一起放進學習策略：</b></p>${V.extra.map((x,i)=>`<div class="row"><span>${STI[x.domain]?STI[x.domain][0]:''} ${esc(x.title)}（${total(clean(x.games,'strategy'))} 題）</span><button class="btn sm" data-expv="${i}">預覽學習單</button><button class="x" data-exdel="${i}">不要這個</button></div>`).join('')}</div>`:''}</div>`}
+async function runCnStAI(btn){const d=V.d,P=V.proc,msg=t=>{V.cnStMsg=t;const m=$('#cnStMsg');if(m)m.textContent=t};
+  if(!SAMPLE){msg('自動出題需要從 claude.ai 開啟這個網頁才能使用。');return}
+  const ks=(V.stSel||[]).slice();if(!ks.length){msg('請先勾選要做的學習策略。');return}
+  if(!str(d.title)){msg('請先在上面填「單元名稱」（例如：第十課 秋千上的婚禮），學習策略才知道放進哪一課。');return}
+  const text=[P.txt||d.sheetText||'',d.lesson?'【課文】\n'+d.lesson:'',V.paste].map(x=>String(x||'').trim()).filter(Boolean).join('\n').slice(0,12000);
+  btn.disabled=true;
+  try{
+    let images=P.sheets.map(s=>s.blob).slice(0,6);
+    if(!images.length&&d.sheets.length){msg('正在讀取這一課的學習單…');for(const s of d.sheets.slice(0,6)){try{const r=await fetch(sheetSrc(s));if(r.ok)images.push(await r.blob())}catch(e){}}}
+    if(!imgOK)images=[];const small=[];for(const b of images){try{small.push(await cBlob(await toCanvas(b,1200),.8))}catch(e){}}images=small;
+    if(!text&&!images.length)throw new Error('讀不到學習單內容。請先上傳國語學習單。');
+    if(V.att&&V.att.files.length)msg('正在讀取附檔…');const AT=await attForAI(3);const nat=AT.imgs.length;images=images.slice(0,Math.max(4,9-nat)).concat(AT.imgs);const text2=[text,ATTNOTE(nat,AT.t)].filter(Boolean).join('\n');
+    const res=[];let fail=0;
+    for(let i=0;i<ks.length;i++){const k=ks[i];msg(`AI 正在做第 ${i+1} / ${ks.length} 類：${stName(k)}（每類大約半分鐘到一分鐘）…`);
+      let out=null;try{const o={modelTier:'default'};if(images.length)o.images=images;out=await SAMPLE.json(stPrompt(k,d.grade,text2,images.length),o)}catch(e){if(e&&(e.code==='rate_limited'||e.code==='not_granted'))throw e}
+      if((!out||!total(clean(out,'strategy')))&&text&&images.length){try{out=await SAMPLE.json(stPrompt(k,d.grade,text2,0),{modelTier:'default'})}catch(e){}}
+      const g=clean(out,'strategy');if(!total(g)){fail++;continue}
+      const sh=stClean(out&&out.sheet);res.push({k,g,sh,title:str(sh.title||stName(k),60)})}
+    if(!res.length)throw new Error('AI 沒有產生題目，請再試一次。');
+    const keep=(V.extra||[]).filter(x=>!res.some(r=>r.k===x.domain));
+    V.extra=keep.concat(res.map((r,j)=>({id:'u'+Date.now().toString(36)+j+Math.random().toString(36).slice(2,5),subject:'strategy',domain:r.k,grade:d.grade,lsn:d.title,title:r.title,note:str(`依國語課〈${d.title}〉學習單改編`,100),src:d.id,sheets:[],games:r.g,stSheet:r.sh,updated:0})));
+    const n=res.reduce((a,r)=>a+total(r.g),0);
+    V.cnStMsg=`完成！做了 ${res.length} 類學習策略、共 ${n} 題${fail?`（有 ${fail} 類沒做成功，可以再按一次）`:''}。請按最下面的「儲存單元」，國語和學習策略會一起存好。`;btn.disabled=false;render();
+  }catch(e){btn.disabled=false;const c=e&&e.code;msg(c==='rate_limited'?'使用太頻繁，請等一兩分鐘再試。':c==='not_granted'?'AI 還沒有被允許使用：請重新整理頁面，按按鈕時在跳出的視窗選「允許」。':(e&&e.message&&/[一-鿿]/.test(e.message)?e.message:`出題失敗，請再試一次。（錯誤代碼：${c||(e&&e.message)||'未知'}）`))}
+}
 function stEdBox(d){
   const sel=V.stSel||(V.stSel=V.isNew?stFor(d.grade).map(x=>x[0]):(d.domain?[d.domain]:[]));
   return `<p class="sub" style="margin-bottom:4px"><b>要做哪些學習策略？</b>系統會把整份學習單拆開，依每一種策略各做一組遊戲和一份新的策略學習單，自動放進這一課的各個策略裡。預設全部都做（每種約半分鐘到一分鐘），不需要的可以取消。</p>
@@ -2501,19 +2536,19 @@ const lsnTitle=(u,name)=>{let t=String(u.title||'').replace(/^.年級[｜|]/,'')
 function lsnHome(units,g){const T=V.teacher&&!LOCK,map=new Map();
   for(const u of units){const n=lsnOf(u);if(!map.has(n))map.set(n,[]);map.get(n).push(u)}
   const names=[...map.keys()].sort((a,b)=>(a===LSN_MISC)-(b===LSN_MISC)||lessonNo(a)-lessonNo(b)||a.localeCompare(b));
-  const cards=names.map(n=>{const us=map.get(n),cu=lsnChinese(g,n),img=cu&&(thumbOf(cu)||sheetSrc(cu.sheets.find(sheetSrc)))||'',cats=STCAT.filter(([k])=>us.some(u=>u.domain===k));
+  const cards=names.map(n=>{const us=map.get(n),cu=lsnChinese(g,n),img=cu&&(thumbOf(cu)||sheetSrc(cu.sheets.find(sheetSrc)))||'',cats=STCAT.filter(([k])=>us.some(u=>u.domain===k)),up=us.some(u=>(u.sheets&&u.sheets.length)||u.src);
     return `<article class="unit lsncard" data-slesson="${esc(n)}" tabindex="0"><div class="thumb">${img?`<img src="${esc(img)}" alt="" loading="lazy">`:`<div class="tian">${n===LSN_MISC?'🧩':'📘'}</div>`}</div>
-    <div class="ub"><h3>${esc(n)}</h3><p>${cats.length} 種學習策略・${us.length} 個練習</p><div class="chips">${cats.map(([k,nm])=>`<span>${STI[k]?STI[k][0]:''} ${esc(nm.replace(/策略$/,''))}</span>`).join('')}</div></div></article>`}).join('');
+    <div class="ub"><h3>${esc(n)}</h3><p>${cats.length} 種學習策略・${us.length} 個練習</p><div class="chips">${cats.map(([k,nm])=>`<span>${STI[k]?STI[k][0]:''} ${esc(nm.replace(/策略$/,''))}</span>`).join('')}</div>${T&&n!==LSN_MISC?(up?'<span class="upst ok">✅ 已上傳這課的學習策略學習單</span>':'<span class="upst no">⚠️ 還沒上傳這課的學習策略學習單</span>'):''}</div></article>`}).join('');
   return `${T?`<div class="lsntop"><button class="btn big" data-act="slnew" data-g="${esc(g)}">＋ 上傳一整課的學習單（自動拆成各種學習策略）</button></div>`:''}
   <div class="grid">${cards}</div>${!names.length?`<p class="empty">${esc(subName('strategy',g))}還沒有學習策略。${T?'按上面的按鈕上傳一整課的學習單。':''}</p>`:''}`}
 function lsnView(){const L=V.lsn||{},g=L.g,n=L.name,lk=LOCK&&LOCK._u?lockLsn().find(z=>z.g===String(g)&&z.name===n):null,us=lsnUnits(g,n).filter(u=>!lk||!lk.cats||lk.cats.has(u.domain)),T=V.teacher&&!LOCK,cat=L.cat||'';
   const head=`<header class="ptop"><button class="btn ghost" data-act="${cat?'lsnback':'home'}">‹ ${cat?'回到這一課':'回小島'}</button><h2>${esc(subName('strategy',String(g)))}｜${esc(n)}</h2></header>`;
   if(cat){const list=us.filter(u=>u.domain===cat);
     return head+`<main class="band"><h3 class="lsnh">${STI[cat]?STI[cat][0]:''} ${esc(stName(cat))}</h3><div class="grid">${list.map(u=>`<article class="unit" data-open="${esc(u.id)}" tabindex="0"><div class="thumb stthumb" style="background:${(STI[cat]||[])[1]||'#fff6d6'}"><span class="sticon">${STI[cat]?STI[cat][0]:'⭐'}</span></div><div class="ub"><h3>${esc(lsnTitle(u,n))}</h3>${u.note?`<p>${esc(u.note)}</p>`:''}<div class="chips">${PLAY.filter(t=>t!=='mix'&&avail(u,t)).map(t=>`<span>${gname(t,'strategy')}</span>`).join('')}${stHas(u)?'<span>策略學習單</span>':''}</div>${T?`<div class="uact"><button class="btn sm" data-edit="${esc(u.id)}">修改</button></div>`:''}</div></article>`).join('')}</div></main>`}
-  const orig=us.find(u=>u.sheets&&u.sheets.length);
+  const orig=us.find(u=>u.sheets&&u.sheets.length)||(()=>{const x=us.find(u=>u.src);return x?S.units.find(z=>z.id===x.src):null})();
   return head+`<main class="band">
    <p class="sub lsnsub">選一種學習策略開始練習。每一種都有遊戲和可以下載的策略學習單。</p>
-   ${T?`<div class="lsntop"><button class="btn" data-act="slnew" data-g="${esc(g)}" data-n="${esc(n)}">＋ 再上傳這一課的學習單（補做其他策略）</button>${orig?`<button class="btn ghost" data-open="${esc(orig.id)}">看原學習單</button>`:''}</div>`:''}
+   ${T?`<div class="lsntop"><button class="btn" data-act="slnew" data-g="${esc(g)}" data-n="${esc(n)}">＋ 再上傳這一課的學習單（補做其他策略）</button>${orig?`<button class="btn ghost" data-open="${esc(orig.id)}">看原學習單</button>`:''}</div>${!orig&&n!==LSN_MISC?'<p class="upnote">⚠️ 這一課還沒有上傳學習策略的學習單。下面已有的練習（例如「認識修辭」）是從國語課的內容做出來的，封面圖也是借用國語課的圖。要做其他策略，請按上面的按鈕上傳這課的學習單。</p>':''}`:''}
    <div class="stgrid">${STCAT.filter(([k])=>(!lk||!lk.cats||lk.cats.has(k))&&(k!=='st9'||['3','6'].includes(String(g))||us.some(u=>u.domain===k))).map(([k,nm])=>{const c=us.filter(u=>u.domain===k).length,ic=STI[k]||['⭐','#fff'];
      return `<button class="sttile ${c?'':'none'}" data-scat="${k}" ${c||T?'':'disabled'} style="--tc:${ic[1]}"><span class="sti">${ic[0]}</span><b>${esc(nm)}</b><small>${esc((STD[k]||{}).d||'')}</small><em>${c?c+' 個練習':T?'還沒有・可上傳學習單產生':'準備中'}</em></button>`}).join('')}</div></main>`}
 function lsnOpenCat(k){const L=V.lsn;if(!L)return;const lk=LOCK&&LOCK._u?lockLsn().find(z=>z.g===String(L.g)&&z.name===L.name):null;if(lk&&lk.cats&&!lk.cats.has(k))return;const us=lsnUnits(L.g,L.name).filter(u=>u.domain===k);
@@ -2679,6 +2714,7 @@ app.addEventListener('click',async e=>{
   if(d.delnew!=null){V.proc.sheets.splice(+d.delnew,1);render();return}
   if(b.id==='addU'){openEd(null);return}
   if(b.id==='aiGo'){if(V.d.subject==='strategy')runStratAI(b);else runAI(b);return}
+  if(b.id==='cnStGo'){runCnStAI(b);return}
   if(d.stpick){const k=d.stpick,a=V.stSel||(V.stSel=[]),i=a.indexOf(k);if(i>=0)a.splice(i,1);else a.push(k);a.sort();render();return}
   if(d.exdel!=null){V.extra.splice(+d.exdel,1);render();return}
   if(d.expv!=null){const x=V.extra[+d.expv];if(x)stPreview(x);return}

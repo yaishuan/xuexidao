@@ -3313,13 +3313,13 @@ var LASTP=null;window.addEventListener('resize',()=>{const p=PORT();if(LASTP!==n
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('g[data-mreg],g[data-mstop]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 /* 全班的花：讀所有人的花園，算出開了幾朵 */
 var GALL=null,GALLT=0;
-function gAllF(){return GALL?GALL.f*2+Math.floor(GALL.d/5):0}
+function gAllF(){return GALL?GALL.f:0}
 function gAllLoad(){if(Date.now()-GALLT<60000)return;GALLT=Date.now();
   (async()=>{let f=0,d=0;try{if(DB){const sn=await DB.collection('garden').limit(400).get();for(const x of sn.docs){const v=x.data()||{};if(v.snap){f+=+v.snap.f||0;d+=+v.snap.d||0;continue}const n=arr(v.done).length,w=v.cur&&+v.cur.w||0;f+=n+(w>=GFULL?1:0);d+=n*GFULL+w}}}catch(e){}
     if(!DB){try{const L=Object.values(localGardens());const v0=JSON.parse(localStorage.getItem('sped-garden')||'null');if(v0)L.push(v0);for(const v of L){const n=arr(v.done).length,w=v.cur&&+v.cur.w||0;f+=n+(w>=GFULL?1:0);d+=n*GFULL+w}}catch(e){}}
     const ch=!GALL||GALL.f!==f||GALL.d!==d;GALL={f,d};if(ch){bloomLayer();if(V.view==='home'&&mapOn()&&V.mstep!==2)render()}})()}
 function bloomLayer(){let L=document.getElementById('bloom');if(!L){L=document.createElement('div');L.id='bloom';L.setAttribute('aria-hidden','true');document.body.appendChild(L)}
-  const f=GALL?GALL.f:0,d=GALL?GALL.d:0,nF=Math.min(80,f*2),nG=Math.min(60,Math.floor(d/2));let s=5;const r=()=>(s=(s*9301+49297)%233280)/233280;let h='';
+  const f=GALL?GALL.f:0,d=GALL?GALL.d:0,nF=Math.min(80,f),nG=Math.min(60,Math.floor(d/2));let s=5;const r=()=>(s=(s*9301+49297)%233280)/233280;let h='';
   for(let i=0;i<nG;i++){const x=(r()*100).toFixed(1),hh=10+r()*14;h+=`<i class="bgt" style="left:${x}%;height:${hh.toFixed(0)}px"></i>`}
   for(let i=0;i<nF;i++){const x=(r()*100).toFixed(1),y=(r()*50).toFixed(0),sz=(1.3+r()*.9).toFixed(2);h+=`<svg class="bfs" viewBox="-12 -16 24 30" style="left:${x}%;bottom:${y}px;width:${(24*sz).toFixed(0)}px">${miniF(i%8,0,0,1)}</svg>`}
   L.innerHTML=h}

@@ -767,6 +767,12 @@ var SG={"g":{"118f30bc":{"b":{"cur":null,"done":[],"bank":0},"v":[{"dev":"dmxcpn
 function sgk(p){var m=String(p).match(/^garden\/p([0-9a-f]+)/);if(!m)return null;var h=SG.a[m[1]]||m[1];return SG.g[h]||null}
 function sgm(A,B){var M={},out=[];A.concat(B).forEach(function(x){var k=String(x.dev),y=M[k];if(!y){y=M[k]={nm:x.nm,dev:k,d:+x.d||0,ws:{},sd:[]};out.push(y)}else y.d=Math.max(y.d,+x.d||0);if(x.nm&&!y.nm)y.nm=x.nm;
   var w=x.ws||{};for(var t in w)y.ws[t]=Math.max(y.ws[t]||0,+w[t]||0);(x.sd||[]).forEach(function(s){if(s&&!y.sd.some(function(z){return z.at===s.at}))y.sd.push({k:s.k,at:+s.at||0})})});return out}
+/* 全班的花（主頁小島長花用）：試算表只回傳匿名的名字雜湊和水滴，加上工作室搬來的舊花，算出每人開了幾朵 */
+function sgall(j){var F=typeof GFULL!=='undefined'?GFULL:15,G={},out=[];var J=(j&&j.g)||{};
+  for(var h in J){var k=SG.a[h]||h;G[k]=(G[k]||[]).concat((J[h]||[]).map(function(r){var ws={},sd=[];try{ws=typeof r.ws==='string'?JSON.parse(r.ws||'{}'):(r.ws||{})}catch(e){}try{sd=typeof r.sd==='string'?JSON.parse(r.sd||'[]'):(r.sd||[])}catch(e){}return {dev:String(r.dev),d:+r.d||0,ws:ws,sd:sd}}))}
+  for(var k2 in SG.g)if(!G[k2])G[k2]=[];
+  for(var k3 in G){try{var o=SG.g[k3],a=gAgg(o?o.b:{},sgm(G[k3],o?o.v:[])),dn=(a.done||[]).length,c=a.cur,x={snap:{f:dn+(c&&c.w>=F?1:0),d:dn*F+(c?c.w:0)}};out.push({id:'p'+k3,data:(function(x){return function(){return x}})(x)})}catch(e){}}
+  return coll(out)}
 function snap(id,d){return {id:id,exists:d!=null,data:function(){return d}}}
 function coll(a){return {docs:a,empty:!a.length,size:a.length,forEach:function(f){a.forEach(f)}}}
 function rid(){return 'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
@@ -781,6 +787,7 @@ function doc(p){return {id:p.split('/').pop(),
 function collection(p){var q={
   get:function(){var g=p.match(/^garden\/p[^\/]+\/dev$/);
     if(g&&XD.me&&!XD.me.teacher){var so=sgk(p);return post({a:'garden',code:XD.me.code}).then(function(j){return j},function(){return {devs:[],name:XD.me.name}}).then(function(j){var L=sgm((j.devs||[]).map(function(d){return {nm:j.name,dev:String(d.dev),d:d.d,ws:d.ws||{},sd:d.sd||[]}}),so?so.v:[]);return coll(L.map(function(x){return {id:x.dev,data:function(){return x}}}))})}
+    if(p==='garden')return post({a:'gall'}).then(sgall,function(){return coll([])});
     return Promise.resolve(coll([]))},
   add:function(v){if(p!=='scores')return Promise.resolve({id:rid()});var id=String(v.uid||'').slice(0,40)+'~'+rid();return Promise.resolve().then(function(){return post({a:'score',code:need(),rec:Object.assign({},v,{id:id})})}).then(function(){return {id:id}})},
   orderBy:function(){return q},limit:function(){return q},where:function(){return q},

@@ -2332,7 +2332,10 @@ const ziQ=q=>String(q).replace(/_{2,}/g,'（　）').replace(/[，,]?\s*(要填|
 const ziBox=(a,ans)=>{const O='1.5pt solid #555555',I='0.75pt dashed #aaaaaa',c=(t,r,b,l)=>`<td width="28" height="28" style="width:21pt;height:21pt;min-width:21pt;padding:0;font-size:8pt;line-height:1;border-top:${t};border-right:${r};border-bottom:${b};border-left:${l}">&nbsp;</td>`;
   return ans?`<table cellspacing="0" cellpadding="0" style="border-collapse:collapse;margin:4px 0 4px 2em"><tr><td width="56" height="56" style="width:42pt;height:42pt;border:${O};text-align:center;vertical-align:middle;font-size:34px"><span class="wsans">${esc(a)}</span></td></tr></table>`
   :`<table width="56" cellspacing="0" cellpadding="0" style="width:42pt;table-layout:fixed;border-collapse:collapse;margin:4px 0 4px 2em;line-height:1"><tr>${c(O,I,I,O)}${c(O,O,I,I)}</tr><tr>${c(I,I,O,O)}${c(I,O,O,I)}</tr></table>`};
-function stBody(u,ans){
+/* 策略學習單字型：四年級以下用文鼎標楷注音，五、六年級用標楷體 */
+const stZy=u=>{const g=+(u&&u.grade)||0;return g>0&&g<=4};
+function stBody(u,ans){return stZy(u)?`<div class="stzy">${stBody0(u,ans)}</div>`:stBody0(u,ans)}
+function stBody0(u,ans){
   const sh=stClean(u.stSheet),df=STD[u.domain]||{},goal=sh.goal||df.goal||'',steps=sh.steps.length?sh.steps:(df.steps||[]),A=t=>ans?`<span class="wsans">${esc(t)}</span>`:'　';
   let n=0,h=`<table class="wshd"><tr><td>松山國小學習中心｜學習策略學習單</td><td style="text-align:right">${u.grade?esc(subName('chinese',String(u.grade))):''}</td></tr></table>
   <h1>${esc(u.title||'學習策略學習單')}</h1><p class="wscat">${esc(stName(u.domain)||'學習策略')}</p>
@@ -2359,7 +2362,8 @@ function stBody(u,ans){
   });
   return h;
 }
-const STCSS=`.stsw{font-family:"BiauKai","DFKai-SB","標楷體","LXGW WenKai TC","Kaiti TC",serif;color:#222;background:#fff;max-width:794px;margin:0 auto;padding:26px 34px;line-height:1.75;font-size:18px;text-align:left}
+const STCSS=`.stsw .stzy,.stsw .stzy *{font-family:"ZYF","AR StdKaiZuinn Md","文鼎標楷注音","BiauKai","DFKai-SB","標楷體",serif !important}
+.stsw{font-family:"BiauKai","DFKai-SB","標楷體","LXGW WenKai TC","Kaiti TC",serif;color:#222;background:#fff;max-width:794px;margin:0 auto;padding:26px 34px;line-height:1.75;font-size:18px;text-align:left}
 .stsw table.wshd{width:100%;border-bottom:3px solid #5db94a;font-size:14px;color:#555}
 .stsw h1{font-size:26px;margin:10px 0 2px;text-align:center;font-weight:bold}
 .stsw .wscat{text-align:center;color:#3f7d2f;font-size:16px;margin:0 0 6px}
@@ -2386,7 +2390,8 @@ function stWord(u,ans){if(!u)return;toast('正在製作 Word 檔…');stDocx(u,a
 async function stDocx(u,ans){
   await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
   const X=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-  const R=(t,o={})=>`<w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="標楷體" w:cs="Times New Roman"/>${o.b?'<w:b/>':''}${o.c?`<w:color w:val="${o.c}"/>`:''}<w:sz w:val="${o.s||28}"/><w:szCs w:val="${o.s||28}"/></w:rPr><w:t xml:space="preserve">${X(t)}</w:t></w:r>`;
+  const EA=stZy(u)?'AR StdKaiZuinn Md':'標楷體';
+  const R=(t,o={})=>`<w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="${EA}" w:cs="Times New Roman" w:hint="eastAsia"/>${o.b?'<w:b/>':''}${o.c?`<w:color w:val="${o.c}"/>`:''}<w:sz w:val="${o.s||28}"/><w:szCs w:val="${o.s||28}"/></w:rPr><w:t xml:space="preserve">${X(t)}</w:t></w:r>`;
   const P=(runs,o={})=>`<w:p><w:pPr>${o.keep?'<w:keepNext/>':''}${o.bd?`<w:pBdr>${o.bd}</w:pBdr>`:''}${o.shd?`<w:shd w:val="clear" w:color="auto" w:fill="${o.shd}"/>`:''}<w:spacing w:before="${o.bf||0}" w:after="${o.af==null?60:o.af}" w:line="${o.ln||340}" w:lineRule="auto"/>${o.ind?`<w:ind w:left="${o.ind}"/>`:''}${o.jc?`<w:jc w:val="${o.jc}"/>`:''}</w:pPr>${runs}</w:p>`;
   const B=(side,val,sz,c)=>`<w:${side} w:val="${val}" w:sz="${sz}" w:space="0" w:color="${c}"/>`;
   const EP='<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="200" w:lineRule="exact"/></w:pPr></w:p>';
@@ -2444,6 +2449,7 @@ async function stPdf(u,btn){
   if(!u)return;toast('正在製作 PDF…');if(btn)btn.disabled=true;
   const box=document.createElement('div');box.style.cssText='position:fixed;left:-10000px;top:0;width:794px;background:#fff';box.innerHTML=`<style>${STCSS}</style><div class="stsw" style="width:794px;max-width:none">${stBody(u,false)}</div>`;document.body.appendChild(box);
   try{await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+    try{if(stZy(u))await document.fonts.load('18px "ZYF"','學習')}catch(e){}
     try{await document.fonts.ready}catch(e){}
     const el=box.querySelector('.stsw'),c=await window.html2canvas(el,{scale:2,backgroundColor:'#fff'});
     const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),pw=210,ph=297,m=8,iw=pw-2*m,pxPerMm=c.width/iw,pageH=Math.floor((ph-2*m)*pxPerMm);

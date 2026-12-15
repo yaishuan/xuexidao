@@ -3018,8 +3018,10 @@ function gAgg(base,devs){base=base||{};let earned=0,spent=0;const ws={},sd=[];
   const P=[];let refund=0;const add=(L,n)=>{if(!n)return;const a=Math.max(0,Math.min(GFULL-L.w,n));L.w+=a;refund+=n-a};
   const S=sd.slice().sort((a,b)=>a.at-b.at),known=new Set(S.map(s=>String(s.at)));
   if(base.cur&&base.cur.k){const c={k:String(base.cur.k),at:+base.cur.at||0,w:Math.min(GFULL,Math.max(0,+base.cur.w||0))};P.push(c);known.add(String(c.at));add(c,ws[String(c.at)]||0)}
-  S.forEach(s=>{if(P.some(p=>p.at===s.at))return;const n=ws[String(s.at)]||0,L=P[P.length-1];if(L&&L.w<GFULL){add(L,n);return}const p={k:s.k,at:s.at,w:0};P.push(p);add(p,n)});
-  let orphan=0;for(const[k,n]of Object.entries(ws))if(!known.has(k))orphan+=n;if(P.length)add(P[P.length-1],orphan);else refund+=orphan;spent-=refund;
+  let orphan=0;for(const[k,n]of Object.entries(ws))if(!known.has(k))orphan+=n;
+  const fill=L=>{if(!L||!orphan||L.w>=GFULL)return;const a=Math.min(GFULL-L.w,orphan);L.w+=a;orphan-=a};fill(P[0]);
+  S.forEach(s=>{if(P.some(p=>p.at===s.at))return;const n=ws[String(s.at)]||0,L=P[P.length-1];fill(L);if(L&&L.w<GFULL){add(L,n);return}const p={k:s.k,at:s.at,w:0};P.push(p);add(p,n)});
+  if(P.length)add(P[P.length-1],orphan);else refund+=orphan;spent-=refund;
   const cur=P.length?P[P.length-1]:null,done=arr(base.done).slice();P.slice(0,-1).forEach(p=>{if(p.w>=GFULL)done.push({k:p.k,at:p.at})});
   return {cur,done:done.slice(-60),bank:Math.max(0,(+base.bank||0)+earned-spent)}}
 function gCalc(){const nm=V.player||'',o=gdevGet(),ok=GBK===gCurKey();return gAgg(ok?GBASE:{},[...(ok?GDEVS:[]).filter(x=>x.dev!==o.id),o.p[nm]||{}])}

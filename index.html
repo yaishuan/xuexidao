@@ -3428,16 +3428,16 @@ function bridgeSVG(br,x,y,w){if(!br)return `<rect x="${x}" y="${y}" width="${w}"
 
 /* ---------- state ---------- */
 const X={st:null,sig:'',err:'',busy:0,tab:'me',visit:'',sel:null,draft:null,last:0,ans:{},seen:{}};
-const me=()=>window.XD&&XD.me&&!XD.me.teacher?XD.me.name:'';
+const me=()=>X.sand?'老師':window.XD&&XD.me&&!XD.me.teacher?XD.me.name:'';
 const drops=()=>GD?GD.done.length*GFULL+(GD.cur?GD.cur.w:0)+(+GD.bank||0):0;
 const flowers=()=>GD?GD.done.length+(GD.cur&&GD.cur.w>=GFULL?1:0):0;
-const lv=()=>lvOf(flowers());
+const lv=()=>X.sand?7:lvOf(flowers());
 const isT=()=>!!(window.XD&&XD.me&&XD.me.teacher&&XD.tk);
 const winOpen=()=>!!(X.st&&X.st.cfg&&X.st.cfg.bu>nowS());
 const hm=t=>{const d=new Date(t-(X.off||0));return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};
 const isl=n=>X.st&&X.st.isl.find(i=>i.n===n);
 const myI=()=>isl(me());
-const coins=()=>drops()*10+(myI()?+myI().adj||0:0);
+const coins=()=>(X.sand?5000:drops()*10)+(myI()?+myI().adj||0:0);
 const others=()=>X.st?X.st.isl.filter(i=>i.n!==me()).sort((a,b)=>String(a.n).localeCompare(String(b.n),'zh-Hant')):[];
 const nowS=()=>Date.now()+(X.off||0);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -3449,9 +3449,9 @@ function defBonus(I){let n=0;I.plots.forEach(p=>{if(p.b&&p.b.t==='castle'&&p.ow=
 const ERR={taken:'這塊地已經有建設了',home_first:'第一間要先蓋房子（你的家）',not_yours:'這不是你的建設',cannot:'這個不能拆',already_yours:'這已經是你的了',home:'這是同學的家，不能收購或挑戰',protected:'這棟建設剛換主人，還在保護中',newbie:'對方還是新手島（Lv1～2），受保護',not_full:'你的島還沒蓋滿 12 塊地',no_bridge:'你的島還沒有橋',dup:'你已經對這棟建設發過信或挑戰帖了',limit:'今天已經挑戰 3 次了，明天再來',closed:'這封信或對戰已經結束了',not_your_turn:'現在輪到對方回覆',closed_window:'現在不是對戰時間，要等老師開放',wait_accept:'要等對方先接受挑戰',login:'請重新登入',no_roster:'試算表找不到「名單」分頁'};
 const errMsg=e=>ERR[e&&e.code]||((e&&e.code)==='fail'||!e||!e.code?'連不上網路，請再試一次':'老師還沒有更新試算表程式（島主大作戰），請告訴老師');
 function call(a,op){return XD.post(isT()?{a,tk:XD.tk,op}:{a,code:XD.me.code,name:XD.me.name,lv:lv(),op}).then(j=>{X.st=j;X.off=j.now-Date.now();X.err='';X.last=Date.now();return j.r})}
-function refresh(){if(X.busy||(!me()&&!isT()))return;X.busy=1;call('iget').then(()=>{X.busy=0;harvest();redraw();battleTick()},e=>{X.busy=0;if(!X.st){X.err=errMsg(e);redraw()}})}
-async function op(o,okMsg){if(X.busy>1)return null;X.busy=2;try{const r=await call('iop',o);if(okMsg)toast(okMsg);return r||'ok'}catch(e){toast(errMsg(e));try{await call('iget')}catch(x){}return null}finally{X.busy=0;X.sig='';redraw()}}
-function harvest(){const I=myI(),n=income();if(!I||!n||I.hd===today()||X.hv===today())return;X.hv=today();op({k:'harvest',day:today(),amt:Math.min(300,n)},`🌾 今天的收成：🪙 +${Math.min(300,n)}`)}
+function refresh(){if(X.sand)return;if(X.busy||(!me()&&!isT()))return;X.busy=1;call('iget').then(()=>{X.busy=0;harvest();redraw();battleTick()},e=>{X.busy=0;if(!X.st){X.err=errMsg(e);redraw()}})}
+async function op(o,okMsg){if(X.sand)return sbOp(o,okMsg);if(X.busy>1)return null;X.busy=2;try{const r=await call('iop',o);if(okMsg)toast(okMsg);return r||'ok'}catch(e){toast(errMsg(e));try{await call('iget')}catch(x){}return null}finally{X.busy=0;X.sig='';redraw()}}
+function harvest(){if(X.sand)return;const I=myI(),n=income();if(!I||!n||I.hd===today()||X.hv===today())return;X.hv=today();op({k:'harvest',day:today(),amt:Math.min(300,n)},`🌾 今天的收成：🪙 +${Math.min(300,n)}`)}
 function redraw(force){if(V.view!=='island')return;const s=JSON.stringify([X.st&&X.st.isl,X.st&&X.st.offers,X.st&&X.st.battles,X.st&&X.st.cfg,X.err,drops(),winOpen()]);if(!force&&s===X.sig)return;X.sig=s;render();battleTick()}
 
 /* ---------- island picture ---------- */
@@ -3480,6 +3480,7 @@ function head(){const L=lv(),nx=LV[L],cur=LV[L-1][0],f=flowers(),pc=nx?Math.roun
  <div class="igstats"><div class="iglv"><b>Lv${L} ${LV[L-1][1]}</b> 🌸 ${f}${nx?` / ${nx[0]} 朵花`:' 朵花'}<div class="igbar"><i style="width:${pc}%"></i></div></div><span class="igpill">💧 ${drops()} 滴水</span>${L>=OPEN_LV?`<span class="igpill">🪙 ${coins()}</span><span class="igpill">🏳️ 領土 ${mine().length}</span>`:''}<button class="btn" data-ig="garden">🌷 我的花園</button></div></div>${winOpen()?`<p class="igwin">⚔️ 老師開放對戰中，到 ${hm(X.st.cfg.bu)} 結束</p>`:''}`}
 function islandGame(){
  if(!window.XD||!XD.api)return `<section class="band igw"><p class="sub">建島只在學生網站上開放。</p></section>`;
+ if(X.sand)return sandView();
  if(isT())return teacherView();
  if(!XD.me||XD.me.teacher)return `<section class="band igw"><p class="sub">請先登入。</p></section>`;
  if(!GD||GDK!==gCurKey()||GBK!==gCurKey()){gLoad().then(()=>{if(V.view==='island')redraw(1)});return `<section class="band igw"><p class="sub">小島載入中…</p></section>`}
@@ -3609,7 +3610,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
  if(!t.closest('.igw')&&!t.closest('#igov')&&!t.dataset.igopen)return;e.preventDefault();e.stopPropagation();const d=t.dataset;
  if(d.igopen){open();return}
  if(d.igw!=null){if(await op({k:'window',min:+d.igw},+d.igw?'⚔️ 對戰時間開放了！':'對戰時間結束了'))redraw(1);return}
- if(isT()&&(d.igp!=null||d.igb))return;
+ if(isT()&&!X.sand&&(d.igp!=null||d.igb))return;
  if(d.igt){X.tab=d.igt;X.sel=null;X.draft=null;if(d.igt==='visit'&&!X.visit&&others()[0])X.visit=others()[0].n;redraw(1);refresh();return}
  if(d.igv){X.visit=d.igv;X.sel=null;redraw(1);return}
  const curN=()=>X.tab==='me'?me():X.visit;
@@ -3624,6 +3625,9 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
   await op({k:'reply',id,act,price:pr?+pr.value:0},act==='ok'?'🤝 成交！':act==='ct'?'還價送出了':act==='raise'?'出價送出了':'');return}
  if(d.igbt){const [k,id]=d.igbt.split(':');await op({k:'bact',id,act:k},k==='ready'?'⚔️ 準備好了！':k==='decline'?'已婉拒':'已取消');battleTick();return}
  const a=d.ig;
+ if(a==='sbOn'){sbOn();return}
+ if(a==='sbOff'){sbOff();return}
+ if(a==='sbReset'){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='再按一次確定清空';return}try{localStorage.removeItem(SBK)}catch(x){}X.st.isl=[sbGet()];X.sel=null;X.draft=null;render();return}
  if(a==='home'){V.view='home';render();window.scrollTo(0,0);return}
  if(a==='garden'){openGarden();return}
  if(a==='retry'){X.err='';redraw(1);refresh();return}
@@ -3709,8 +3713,22 @@ document.head.appendChild(css);
 function teacherView(){if(!X.st){if(!X.err)refresh();return `<section class="band igw">${tHead()}<div class="igpanel">${X.err?`<p class="igwhy">${esc(X.err)}</p><button class="btn" data-ig="retry">再試一次</button>`:'<p class="sub">正在讀全班的小島…</p>'}</div></section>`}
  const O=X.st.isl.slice().sort((a,b)=>String(a.n).localeCompare(String(b.n),'zh-Hant'));if(!O.find(i=>i.n===X.visit)&&O[0])X.visit=O[0].n;const I=O.find(i=>i.n===X.visit),bs=X.st.battles.slice().sort((a,b)=>b.at-a.at);
  const ctl=winOpen()?`<p class="igwin">⚔️ 對戰時間開放中，到 ${hm(X.st.cfg.bu)} 結束。</p><div class="igrow"><button class="btn igo" data-igw="20">改成 20 分鐘後結束</button><button class="btn" data-igw="0">結束對戰時間</button></div>`:`<p>現在<b>沒有開放對戰</b>。學生只能蓋島和寫信協商，不能挑戰。</p><div class="igrow">${[20,40,60].map(m=>`<button class="btn igo" data-igw="${m}">開放 ${m} 分鐘</button>`).join('')}</div>`;
- return `<section class="band igw">${tHead()}<div class="iggame"><div><div class="igpanel"><h3>⚔️ 對戰時間</h3>${ctl}<p class="sub">只有開放時間內，學生才能下挑戰帖、接受和開始對戰。時間到了還沒開始的挑戰會自動取消、退回押金；正在進行的對戰會打完。</p>${bs.length?`<h3 style="margin-top:12px">今天的對戰</h3><ul class="igtl">${bs.map(b=>`<li>${esc(b.a)} → ${esc(b.d)}：${b.st==='done'?`${b.sa}：${b.sd}，${b.win==='a'?esc(b.a)+' 贏':esc(b.d)+' 守住'}`:b.st==='live'?'對戰中':b.st==='wait'?'等對方接受':b.st==='acc'?'等挑戰方準備':'已取消'}</li>`).join('')}</ul>`:''}</div></div>
+ return `<section class="band igw">${tHead()}<div class="iggame"><div><div class="igpanel"><h3>🧪 老師試蓋看看</h3><p class="sub">開一座只有你看得到的練習島，全部等級解鎖、送 🪙 5000，可以試蓋、改裝、拆掉，不會影響學生。</p><div class="igrow"><button class="btn igg" data-ig="sbOn">🏗️ 開始試蓋</button></div></div><div class="igpanel" style="margin-top:14px"><h3>⚔️ 對戰時間</h3>${ctl}<p class="sub">只有開放時間內，學生才能下挑戰帖、接受和開始對戰。時間到了還沒開始的挑戰會自動取消、退回押金；正在進行的對戰會打完。</p>${bs.length?`<h3 style="margin-top:12px">今天的對戰</h3><ul class="igtl">${bs.map(b=>`<li>${esc(b.a)} → ${esc(b.d)}：${b.st==='done'?`${b.sa}：${b.sd}，${b.win==='a'?esc(b.a)+' 贏':esc(b.d)+' 守住'}`:b.st==='live'?'對戰中':b.st==='wait'?'等對方接受':b.st==='acc'?'等挑戰方準備':'已取消'}</li>`).join('')}</ul>`:''}</div></div>
  <div class="igpanel"><h3>全班的小島（${O.length} 座）</h3>${O.length?`<div class="igchips">${O.map(o=>`<button class="igchip${o.n===X.visit?' on':''}" data-igv="${esc(o.n)}"><span class="igdot" style="background:${colOf(o.n)}"></span>${esc(o.n)}・Lv${o.lv||1}</button>`).join('')}</div>${I?islandSVG(I,false):''}`:'<p class="sub">還沒有學生開島（要開滿 30 朵花）。</p>'}</div></div></section>${rules()}`}
+/* 老師練習島：只存在這台電腦（localStorage），不會送到試算表 */
+const SBK='xd-ig-sandbox';
+function sbGet(){let I=null;try{I=JSON.parse(localStorage.getItem(SBK)||'null')}catch(e){}if(!I||!Array.isArray(I.plots)||I.plots.length!==12)I={n:'老師',lv:7,plots:Array.from({length:12},()=>({b:null,ow:null})),br:null,adj:0,hd:''};return I}
+function sbPut(I){try{localStorage.setItem(SBK,JSON.stringify(I))}catch(e){}}
+function sbOn(){X.real=X.st;X.sand=1;X.st={isl:[sbGet()],offers:[],battles:[],cfg:{},now:Date.now()};X.off=0;X.tab='me';X.sel=null;X.draft=null;X.sig='';render();window.scrollTo(0,0)}
+function sbOff(){X.sand=0;X.st=X.real||null;X.sel=null;X.draft=null;X.sig='';render();window.scrollTo(0,0);refresh()}
+async function sbOp(o,okMsg){const I=X.st.isl[0],cost=Math.max(0,Math.floor(+o.cost||0));let ok=true;
+ if(o.k==='build'){const p=I.plots[o.i];if(!p||p.b)ok=false;else{const b={t:o.b.t,o:Object.assign({},o.b.o)};if(!I.plots.some(x=>x.b&&x.b.home)){if(b.t!=='house')ok=false;else b.home=1}if(ok){p.b=b;p.ow='老師';I.adj-=cost}}}
+ else if(o.k==='remodel'){const p=I.plots[o.i];if(p&&p.b){const h=p.b.home;p.b={t:p.b.t,o:Object.assign({},o.b.o)};if(h)p.b.home=1;I.adj-=cost}else ok=false}
+ else if(o.k==='demolish'){const p=I.plots[o.i];if(p&&p.b&&!p.b.home){p.b=null;p.ow=null;I.adj+=Math.max(0,+o.refund||0)}else ok=false}
+ else if(o.k==='bridge'){I.br={t:'bridge',o:Object.assign({},o.b.o)};I.adj-=cost}
+ else{toast('試玩島只能蓋建設，協商和對戰請和學生一起玩');return null}
+ if(!ok){toast('這一步不能做');return null}sbPut(I);if(okMsg)toast(okMsg);X.sig='';return 'ok'}
+function sandView(){const I=X.st.isl[0];return `<section class="band igw"><div class="ighead"><div class="igttl"><button class="btn" data-ig="sbOff">‹ 回老師頁</button><h2>🧪 老師試蓋島</h2></div><div class="igstats"><span class="igpill">全部等級解鎖</span><span class="igpill">🪙 ${coins()}</span><button class="btn" data-ig="sbReset">清空重來</button></div></div><p class="igwin" style="background:#eef6fb;border-color:#2f8fc9">這是老師的練習島，只存在這台電腦，學生看不到，也不會寫進試算表。</p><div class="iggame"><div class="igstage">${islandSVG(I,true)}</div><aside class="igpanel" id="igpanel">${panel(I)}</aside></div></section>${rules()}`}
 function tHead(){return `<div class="ighead"><div class="igttl"><button class="btn" data-ig="home">‹ 回首頁</button><h2>🏝️ 松山智慧學習島・老師</h2></div></div>`}
 window.IGM={view:islandGame,open};
 })();

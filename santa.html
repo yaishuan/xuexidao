@@ -171,9 +171,11 @@ const ZH='〇一二三四五六七八九';
 const zhn=n=>n<=10?(n==10?'十':ZH[n]):n<20?'十'+ZH[n-10]:ZH[Math.floor(n/10)]+'十'+(n%10?ZH[n%10]:'');
 const today=()=>{const d=new Date();return zhn(d.getMonth()+1)+'月'+zhn(d.getDate())+'日'};
 const blank=name=>({name,step:1,greet:'',skill:'',good:'',thanks:'',wishTpl:0,wishX:'',wish:'',other:'',bless:'聖誕快樂',date:today(),quiz:null,feel:null,env:{addr:0,to:0,from:0,stamp:0},envMode:'h',sentAt:0,read:false,ticks:[]});
-let D={kids:[],cur:'',school:'',speed:1,mode:'now',L:{}};
+let D={kids:['邱宇翔','王柏皓','謝秉軒','郭旭禮'],cur:'',school:'',speed:1,mode:'now',L:{}};
 let S=null, envPick=null, labels=true, timers=[];
-function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x)D=Object.assign(D,x)}catch(e){}}
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x)D=Object.assign(D,x)}catch(e){}if(!D.kids||!D.kids.length)D.kids=['邱宇翔','王柏皓','謝秉軒','郭旭禮']}
+const EARN='santa-earn';
+function earn(n){try{const e=JSON.parse(localStorage.getItem(EARN)||'{}');if(S.earned)return;S.earned=1;e[S.name]=(+e[S.name]||0)+n;localStorage.setItem(EARN,JSON.stringify(e))}catch(e){}}
 function save(){if(S)D.L[S.name]=S;try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
 function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';u.rate=.85;const v=speechSynthesis.getVoices().find(v=>/zh[-_]TW/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
@@ -237,9 +239,9 @@ function startView(){
   const kids=D.kids.length?D.kids:[];
   return `<div class="hero"><div>
     <h2>北極郵局今天開放收信！</h2>
-    <p class="sub">寫一封有禮貌的信，投進郵筒，聖誕老公公真的會收到喔。${say('北極郵局今天開放收信！寫一封有禮貌的信，投進郵筒，聖誕老公公真的會收到喔。請按自己的名字開始。')}</p>
-    ${kids.length?`<div class="kids">${kids.map(n=>{const L=D.L[n];return `<button class="kid ${L&&L.step>=5?'done':''}" data-kid="${esc(n)}">${esc(n)}<small>${L?(L.step>=5?'已經收到回信':L.step==4?'信在路上':'寫到第 '+L.step+' 步'):'還沒開始'}</small></button>`}).join('')}</div>`:''}
-    <div class="row"><input id="nm" placeholder="寫上你的名字" style="max-width:240px" value="${esc(me())}"><button class="big" data-act="newkid">開始寫信</button></div>
+    <p class="sub">寫一封有禮貌的信，投進郵筒，聖誕老公公真的會收到喔。請按自己的名字開始。${say('北極郵局今天開放收信！寫一封有禮貌的信，投進郵筒，聖誕老公公真的會收到喔。請按自己的名字開始。')}</p>
+    ${kids.length?`<div class="kids">${kids.map(n=>{const L=D.L[n];return `<button class="kid ${L&&L.step>=5?'done':''}" data-kid="${esc(n)}" ${me()===n?'style="border-color:var(--gold)"':''}>${esc(n)}<small>${L?(L.step>=5?'已經收到回信':L.step==4?'信在路上':'寫到第 '+L.step+' 步'):'還沒開始'}</small></button>`}).join('')}</div>`:''}
+
   </div>${HERO}</div>`;
 }
 function partChips(arr,field,cur){return `<div class="chips">${arr.map((t,i)=>`<button class="chip ${cur===t?'on':''}" data-fill="${field}" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>`}
@@ -335,7 +337,7 @@ function replyText(){
 function replyView(){
   if(!S.read){S.step=4;return sendView()}
   if(D.mode!=='now'&&!S.released) return `<div class="wait">${MAILBOX.replace('寄往北極','信箱')}<h2>信箱還是空的</h2><p class="sub">聖誕老公公的回信還在雪橇上，等老師說「信箱有信了」喔！</p><button class="ghost" data-act="home">回到名單</button></div>`;
-  const r=replyText(),k=skill()||SK[2];
+  const r=replyText(),k=skill()||SK[2];earn(3);
   return `<h2>聖誕老公公回信了！</h2><p class="sub">${say(r.join('。').replace(/：。/,'。'))}</p>
   <div class="reply"><div class="paper nolb" style="background-image:repeating-linear-gradient(#fffdf7 0 39px,#f0c9c9 39px 40px)">
     <div class="pm" style="border-color:#1d5a38;color:#1d5a38">北極<br>聖誕老人<br>總郵局</div>
@@ -343,7 +345,7 @@ function replyView(){
    <div><div class="mission"><h3>好行為任務卡</h3><p style="margin:0">${esc(S.name)} 的任務：</p><div class="bx">${esc(k.m)}</div>
      <p style="margin:8px 0 6px">每做到一次，就點一個星星：</p>
      <div class="ticks">${['一','二','三','四','五'].map((d,i)=>`<button class="${S.ticks.includes(i)?'on':''}" data-tick="${i}">★ ${d}</button>`).join('')}</div></div>
-    <p style="margin-top:18px">小提醒：聖誕老公公的回信也是照書信格式寫的。找找看，稱呼、問候、祝福語、署名和日期在哪裡？</p>
+    <p style="margin-top:18px;font-size:20px"><b>你得到 3 滴水！</b>回到智慧學習島，就能幫你的花澆水。<br><a href="./" style="color:var(--red2)">‹ 回智慧學習島澆花</a></p><p style="margin-top:12px">小提醒：聖誕老公公的回信也是照書信格式寫的。找找看，稱呼、問候、祝福語、署名和日期在哪裡？</p>
     <div class="row"><button class="ghost" data-act="showmine">看我寄出的信</button><button class="ghost" data-act="home">回到名單</button></div>
     <div id="mine"></div></div></div>`;
 }
@@ -351,7 +353,7 @@ function teacherView(){
   const names=Object.keys(D.L);
   return `<details class="t" ${D._open?'open':''} id="tdet"><summary>老師設定與收件簿</summary>
    <div class="row" style="margin:10px 0"><label>學校名稱（信封上會出現）<input id="t-school" value="${esc(D.school)}" placeholder="例如：○○國小"></label></div>
-   <div class="row" style="margin:10px 0"><label>學生名單（用逗號分開，最多四位也可以）<input id="t-kids" value="${esc(D.kids.join('，'))}" placeholder="小明，小華，小美，小強"></label><button class="ghost" data-act="savekids">存名單</button></div>
+   <div class="row" style="margin:10px 0"><label>學生名單（用逗號分開；學生按自己的名字開始，不用打字）<input id="t-kids" value="${esc(D.kids.join('，'))}" placeholder="小明，小華，小美，小強"></label><button class="ghost" data-act="savekids">存名單</button></div>
    <div class="row" style="margin:10px 0"><b>回信方式：</b><button class="${D.mode==='now'?'big':'ghost'}" data-mode="now" style="font-size:17px">寄到北極後馬上回信</button><button class="${D.mode==='later'?'big':'ghost'}" data-mode="later" style="font-size:17px">等老師按「信箱有信了」</button></div>
    <div class="row" style="margin:10px 0"><b>送信速度：</b>${[[.5,'快（約 9 秒）'],[1,'一般（約 18 秒）'],[3,'慢（約 1 分鐘）']].map(([v,t])=>`<button class="${D.speed==v?'big':'ghost'}" data-speed="${v}" style="font-size:17px">${t}</button>`).join('')}</div>
    ${D.mode==='later'?`<button class="big" data-act="release">信箱有信了！（放出這台裝置上所有回信）</button>`:''}

@@ -183,7 +183,7 @@ const OTHER=['我也希望媽媽工作不要太累。','我也希望爺爺奶奶
 const BLESS=[['祝','聖誕快樂'],['祝','心想事成'],['祝您','身體健康'],['敬祝','平安快樂']];
 const ROADS=[['花園路','101'],['彩虹街','102'],['海風路','103'],['燈塔路','104'],['椰子街','105'],['貝殼路','106'],['星星街','107'],['森林路','108']];
 const hsh=s=>[...String(s)].reduce((h,c)=>(h*31+c.codePointAt(0))>>>0,7);
-const addrOf=n=>{const L=[...D.kids];if(!L.includes(n))L.push(n);const used=new Set();let res;for(const k of L){const h=hsh(k);let r=h%8;if(used.size<8)while(used.has(r))r=(r+1)%8;used.add(r);if(k===n)res={zip:ROADS[r][1],addr:`松山智慧學習島${ROADS[r][0]}${1+(Math.floor(h/8)%60)}號`}}return res};
+const addrOf=n=>{const L=[...D.kids];if(!L.includes(n))L.push(n);const used=new Set();let res;for(const k of L){const h=hsh(k);let r=h%8;if(used.size<8)while(used.has(r))r=(r+1)%8;used.add(r);if(k===n)res={zip:ROADS[r][1]+String(100+Math.floor(h/480)%900),addr:`松山智慧學習島${ROADS[r][0]}${1+(Math.floor(h/8)%60)}號`}}return res};
 const mix=(arr,seed)=>arr.map((x,i)=>[hsh(seed+i),x,i]).sort((a,b)=>a[0]-b[0]);
 const ZH='〇一二三四五六七八九';
 const zhn=n=>n<=10?(n==10?'十':ZH[n]):n<20?'十'+ZH[n-10]:ZH[Math.floor(n/10)]+'十'+(n%10?ZH[n%10]:'');

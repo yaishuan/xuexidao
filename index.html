@@ -3333,11 +3333,12 @@ function bloomLayer(){let L=document.getElementById('bloom');if(!L){L=document.c
   L.innerHTML=h}
 
 /* ===== 島主大作戰：在學習島上蓋房子、協商收購、答題對戰（2026/12/17）=====
-   水滴照樣用來種花；每得到 1 滴水，同時算 ⭐10 積分、🪙10 學習幣。Lv2（10 滴水）開放蓋島。
+   水滴照樣用來種花；每得到 1 滴水，同時算 🪙10 學習幣。等級看開了幾朵花：每 30 朵升一級，Lv2（30 朵花）開放蓋島。
+   真人對戰只在老師開放的「對戰時間」進行（老師登入後在小島頁按開放）。
    資料存在試算表「島嶼」分頁（Apps Script：島主大作戰.gs 的 iget / iop）。 */
 (()=>{
 const OPEN_LV=2,QN=5,QT=15000,QS=18000;
-const LV=[[0,'小島民'],[100,'小農夫'],[250,'小工匠'],[500,'小商人'],[900,'小鎮長'],[1500,'大島主'],[2400,'島國王']];
+const LV=[[0,'小花農'],[30,'小島主'],[60,'小工匠'],[90,'小商人'],[120,'小鎮長'],[150,'大島主'],[180,'島國王']];
 /* 選項格式：[名稱, 需要等級, 加價, 多的收成] */
 const B={
  house:{n:'房子',lv:1,c:50,inc:1,d:'住的地方。第一間是你的家。',g:[
@@ -3429,11 +3430,14 @@ function bridgeSVG(br,x,y,w){if(!br)return `<rect x="${x}" y="${y}" width="${w}"
 const X={st:null,sig:'',err:'',busy:0,tab:'me',visit:'',sel:null,draft:null,last:0,ans:{},seen:{}};
 const me=()=>window.XD&&XD.me&&!XD.me.teacher?XD.me.name:'';
 const drops=()=>GD?GD.done.length*GFULL+(GD.cur?GD.cur.w:0)+(+GD.bank||0):0;
-const pts=()=>drops()*10;
-const lv=()=>lvOf(pts());
+const flowers=()=>GD?GD.done.length+(GD.cur&&GD.cur.w>=GFULL?1:0):0;
+const lv=()=>lvOf(flowers());
+const isT=()=>!!(window.XD&&XD.me&&XD.me.teacher&&XD.tk);
+const winOpen=()=>!!(X.st&&X.st.cfg&&X.st.cfg.bu>nowS());
+const hm=t=>{const d=new Date(t-(X.off||0));return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};
 const isl=n=>X.st&&X.st.isl.find(i=>i.n===n);
 const myI=()=>isl(me());
-const coins=()=>pts()+(myI()?+myI().adj||0:0);
+const coins=()=>drops()*10+(myI()?+myI().adj||0:0);
 const others=()=>X.st?X.st.isl.filter(i=>i.n!==me()).sort((a,b)=>String(a.n).localeCompare(String(b.n),'zh-Hant')):[];
 const nowS=()=>Date.now()+(X.off||0);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -3442,13 +3446,13 @@ const full=()=>{const I=myI();return !!I&&I.plots.every(p=>p.b)};
 function mine(){const a=[];if(X.st)X.st.isl.forEach(I=>I.plots.forEach((p,i)=>{if(p.b&&p.ow===me())a.push({n:I.n,i,b:p.b})}));return a}
 const income=()=>mine().reduce((s,x)=>s+inc(x.b),0);
 function defBonus(I){let n=0;I.plots.forEach(p=>{if(p.b&&p.b.t==='castle'&&p.ow===I.n)n+=20*[1,2,4][ix(p.b,'tow')]+(ix(p.b,'moat')?40:0)});return Math.min(150,n)}
-const ERR={taken:'這塊地已經有建設了',home_first:'第一間要先蓋房子（你的家）',not_yours:'這不是你的建設',cannot:'這個不能拆',already_yours:'這已經是你的了',home:'這是同學的家，不能收購或挑戰',protected:'這棟建設剛換主人，還在保護中',newbie:'對方還是新手島（Lv1～2），受保護',not_full:'你的島還沒蓋滿 12 塊地',no_bridge:'你的島還沒有橋',dup:'你已經對這棟建設發過信或挑戰帖了',limit:'今天已經挑戰 3 次了，明天再來',closed:'這封信或對戰已經結束了',not_your_turn:'現在輪到對方回覆',wait_accept:'要等對方先接受挑戰',login:'請重新登入',no_roster:'試算表找不到「名單」分頁'};
+const ERR={taken:'這塊地已經有建設了',home_first:'第一間要先蓋房子（你的家）',not_yours:'這不是你的建設',cannot:'這個不能拆',already_yours:'這已經是你的了',home:'這是同學的家，不能收購或挑戰',protected:'這棟建設剛換主人，還在保護中',newbie:'對方還是新手島（Lv1～2），受保護',not_full:'你的島還沒蓋滿 12 塊地',no_bridge:'你的島還沒有橋',dup:'你已經對這棟建設發過信或挑戰帖了',limit:'今天已經挑戰 3 次了，明天再來',closed:'這封信或對戰已經結束了',not_your_turn:'現在輪到對方回覆',closed_window:'現在不是對戰時間，要等老師開放',wait_accept:'要等對方先接受挑戰',login:'請重新登入',no_roster:'試算表找不到「名單」分頁'};
 const errMsg=e=>ERR[e&&e.code]||((e&&e.code)==='fail'||!e||!e.code?'連不上網路，請再試一次':'老師還沒有更新試算表程式（島主大作戰），請告訴老師');
-function call(a,op){return XD.post({a,code:XD.me.code,name:XD.me.name,lv:lv(),op}).then(j=>{X.st=j;X.off=j.now-Date.now();X.err='';X.last=Date.now();return j.r})}
-function refresh(){if(X.busy||!me())return;X.busy=1;call('iget').then(()=>{X.busy=0;harvest();redraw();battleTick()},e=>{X.busy=0;if(!X.st){X.err=errMsg(e);redraw()}})}
+function call(a,op){return XD.post(isT()?{a,tk:XD.tk,op}:{a,code:XD.me.code,name:XD.me.name,lv:lv(),op}).then(j=>{X.st=j;X.off=j.now-Date.now();X.err='';X.last=Date.now();return j.r})}
+function refresh(){if(X.busy||(!me()&&!isT()))return;X.busy=1;call('iget').then(()=>{X.busy=0;harvest();redraw();battleTick()},e=>{X.busy=0;if(!X.st){X.err=errMsg(e);redraw()}})}
 async function op(o,okMsg){if(X.busy>1)return null;X.busy=2;try{const r=await call('iop',o);if(okMsg)toast(okMsg);return r||'ok'}catch(e){toast(errMsg(e));try{await call('iget')}catch(x){}return null}finally{X.busy=0;X.sig='';redraw()}}
 function harvest(){const I=myI(),n=income();if(!I||!n||I.hd===today()||X.hv===today())return;X.hv=today();op({k:'harvest',day:today(),amt:Math.min(300,n)},`🌾 今天的收成：🪙 +${Math.min(300,n)}`)}
-function redraw(force){if(V.view!=='island')return;const s=JSON.stringify([X.st&&X.st.isl,X.st&&X.st.offers,X.st&&X.st.battles,X.err,drops()]);if(!force&&s===X.sig)return;X.sig=s;render();battleTick()}
+function redraw(force){if(V.view!=='island')return;const s=JSON.stringify([X.st&&X.st.isl,X.st&&X.st.offers,X.st&&X.st.battles,X.st&&X.st.cfg,X.err,drops(),winOpen()]);if(!force&&s===X.sig)return;X.sig=s;render();battleTick()}
 
 /* ---------- island picture ---------- */
 const PX=i=>105+(i%4)*164,PY=i=>91+Math.floor(i/4)*134;
@@ -3471,16 +3475,17 @@ function islandSVG(I,mineView){let s=`<svg class="igmap" viewBox="0 0 900 560" r
 const icon=(b,cls)=>`<svg viewBox="0 0 100 100" class="${cls||'igic'}" role="img" aria-label="${esc(bname(b))}">${bSVG(b)}</svg>`;
 
 /* ---------- views ---------- */
-function head(){const L=lv(),nx=LV[L],cur=LV[L-1][0],pc=nx?Math.round((pts()-cur)/(nx[0]-cur)*100):100;
+function head(){const L=lv(),nx=LV[L],cur=LV[L-1][0],f=flowers(),pc=nx?Math.round((f-cur)/(nx[0]-cur)*100):100;
  return `<div class="ighead"><div class="igttl"><button class="btn" data-ig="home">‹ 回首頁</button><h2>🏝️ 島主大作戰</h2></div>
- <div class="igstats"><div class="iglv"><b>Lv${L} ${LV[L-1][1]}</b> ⭐ ${pts()}${nx?` / ${nx[0]}`:''}<div class="igbar"><i style="width:${pc}%"></i></div></div><span class="igpill">💧 ${drops()} 滴水</span>${L>=OPEN_LV?`<span class="igpill">🪙 ${coins()}</span><span class="igpill">🏳️ 領土 ${mine().length}</span>`:''}<button class="btn" data-ig="garden">🌷 我的花園</button></div></div>`}
+ <div class="igstats"><div class="iglv"><b>Lv${L} ${LV[L-1][1]}</b> 🌸 ${f}${nx?` / ${nx[0]} 朵花`:' 朵花'}<div class="igbar"><i style="width:${pc}%"></i></div></div><span class="igpill">💧 ${drops()} 滴水</span>${L>=OPEN_LV?`<span class="igpill">🪙 ${coins()}</span><span class="igpill">🏳️ 領土 ${mine().length}</span>`:''}<button class="btn" data-ig="garden">🌷 我的花園</button></div></div>${winOpen()?`<p class="igwin">⚔️ 老師開放對戰中，到 ${hm(X.st.cfg.bu)} 結束</p>`:''}`}
 function islandGame(){
  if(!window.XD||!XD.api)return `<section class="band igw"><p class="sub">島主大作戰只在學生網站上開放。</p></section>`;
- if(!XD.me||XD.me.teacher)return `<section class="band igw"><div class="ighead"><div class="igttl"><button class="btn" data-ig="home">‹ 回首頁</button><h2>🏝️ 島主大作戰</h2></div></div><div class="igpanel"><p>老師好！全班的小島、協商信件和對戰紀錄都在 Google 試算表的「島嶼」分頁。</p><p class="sub">學生每得到 1 滴水，就有 ⭐10 積分和 🪙10 學習幣；${OPEN_LV==2?'得到 10 滴水（Lv2）':'Lv'+OPEN_LV}就能開始蓋島。</p></div>${rules()}</section>`;
+ if(isT())return teacherView();
+ if(!XD.me||XD.me.teacher)return `<section class="band igw"><p class="sub">請先登入。</p></section>`;
  if(!GD||GDK!==gCurKey()||GBK!==gCurKey()){gLoad().then(()=>{if(V.view==='island')redraw(1)});return `<section class="band igw"><p class="sub">小島載入中…</p></section>`}
  const L=lv();
- if(L<OPEN_LV){const need=Math.ceil(LV[OPEN_LV-1][0]/10)-drops();
-  return `<section class="band igw">${head()}<div class="iggame"><div class="igstage">${islandSVG({n:me(),plots:Array.from({length:12},()=>({b:null})),br:null},false)}</div><aside class="igpanel"><h3>🔒 還不能蓋島</h3><p>先在花園種花！完成學習挑戰得到水滴，<b>再得到 ${need} 滴水</b>升到 Lv${OPEN_LV}「${LV[OPEN_LV-1][1]}」，就能在這座島上蓋房子、農地和更多建設。</p><p class="sub">水滴一樣拿來澆花，不會被用掉；每 1 滴水同時算 ⭐10 積分和 🪙10 學習幣。</p><div class="igrow"><button class="btn big" data-ig="garden">🌷 去花園</button></div></aside></div>${rules()}</section>`}
+ if(L<OPEN_LV){const need=LV[OPEN_LV-1][0]-flowers();
+  return `<section class="band igw">${head()}<div class="iggame"><div class="igstage">${islandSVG({n:me(),plots:Array.from({length:12},()=>({b:null})),br:null},false)}</div><aside class="igpanel"><h3>🔒 還不能蓋島</h3><p>先在花園種花！完成學習挑戰得到水滴、把花種到開花，<b>開滿 ${LV[OPEN_LV-1][0]} 朵花</b>（還差 ${need} 朵）升到 Lv${OPEN_LV}「${LV[OPEN_LV-1][1]}」，就能在這座島上蓋房子、農地和更多建設。</p><p class="sub">之後每再開 30 朵花就升一級，解鎖更多建設。水滴照樣拿來澆花，每 1 滴水也會存成 🪙10 學習幣，開島時就能用。</p><div class="igrow"><button class="btn big" data-ig="garden">🌷 去花園</button></div></aside></div>${rules()}</section>`}
  if(!X.st){if(!X.err)refresh();return `<section class="band igw">${head()}<div class="igpanel">${X.err?`<p class="igwhy">${esc(X.err)}</p><button class="btn" data-ig="retry">再試一次</button>`:'<p class="sub">正在打開你的小島…</p>'}</div></section>`}
  if(!myI()&&!X.created){X.created=1;refresh()}
  const act=todo(),tabs=[['me','🏝️ 我的島'],['visit','🌉 同學的島'],['mail','📬 信箱'+(act?`<span class="ign">${act}</span>`:'')]];
@@ -3517,10 +3522,10 @@ function block(I,i,kind){const p=I.plots[i],b=p.b,O=isl(p.ow);
  if(!full())return '你的島還沒蓋滿。先把自己的 12 塊地都蓋好，才能收購別人的建設。';
  if(!myI().br)return '你的島還沒有橋。先在島的右邊蓋一座橋，才走得過去。';
  if(b.home)return '這是'+p.ow+'的家，不能收購或挑戰。';
- if(!O||(O.lv||1)<=2)return p.ow+'還是新手島（Lv1～2），受保護中。';
+ if(!O||(O.lv||1)<2)return p.ow+'還沒開島，受保護中。';
  if(b.prot>nowS())return '這棟建設剛換主人，還在保護中（再 '+Math.ceil((b.prot-nowS())/3600000)+' 小時）。';
  if(kind==='neg'){if(X.st.offers.some(o=>o.st==='wait'&&o.by===me()&&o.isl===I.n&&o.i===i))return '你已經寄信給'+p.ow+'了，到「📬 信箱」看回覆。';if(coins()<r5(val(b)*.8))return '學習幣不夠，至少要 '+r5(val(b)*.8)+' 幣才能出價。'}
- if(kind==='bat'){if(X.st.battles.some(x=>['wait','acc','live'].includes(x.st)&&x.isl===I.n&&x.i===i))return '這棟建設已經有挑戰帖了。';if(coins()<r5(val(b)*.3))return '押金不夠，要 '+r5(val(b)*.3)+' 幣。'}
+ if(kind==='bat'){if(!winOpen())return '對戰要等老師在課堂上開放「對戰時間」才能進行。';if(X.st.battles.some(x=>['wait','acc','live'].includes(x.st)&&x.isl===I.n&&x.i===i))return '這棟建設已經有挑戰帖了。';if(coins()<r5(val(b)*.3))return '押金不夠，要 '+r5(val(b)*.3)+' 幣。'}
  return ''}
 function otherPanel(I,i){const p=I.plots[i],b=p.b,v=val(b),rn=block(I,i,'neg'),rb=block(I,i,'bat');
  return `<h3>${esc(bname(b))}</h3>${icon(b,'igprev')}<dl class="igkv"><dt>主人</dt><dd>${esc(p.ow)}</dd><dt>公道價</dt><dd>🪙 ${v}</dd><dt>每天收成</dt><dd>🪙 ${inc(b)}</dd><dt>對戰押金</dt><dd>🪙 ${r5(v*.3)}</dd><dt>守城加分</dt><dd>+${defBonus(isl(p.ow)&&p.ow===I.n?I:{plots:[]})} 分</dd></dl>
@@ -3541,18 +3546,18 @@ function offerCard(o){const m=me(),p=plotOf(o.isl,o.i),b=p&&p.b,buyer=o.by===m;i
  else act=`<p class="sub">${o.st==='done'?`✅ 成交：🪙 ${o.deal}`:o.st==='exp'?'⌛ 太久沒回覆，已自動取消':'這封信已結束'}${buyer&&o.st!=='done'?'，保管的學習幣已退回':''}</p>${buyer&&o.st==='no'&&!block(isl(o.isl)||{plots:[]},o.i,'bat')?`<div class="igrow"><button class="btn igo" data-igm="fight:${o.id}">⚔️ 改用對戰爭奪</button></div>`:''}`;
  return `<div class="igmc">${icon(b)}<div><b>${buyer?`🤝 我想買 ${esc(o.to)} 的${esc(bname(b))}`:`🤝 ${esc(o.by)} 想買你的${esc(bname(b))}`}</b><p class="sub">公道價 🪙 ${o.val}</p>${o.msgs.map(x=>say(o,x)).join('')}${act}</div></div>`}
 function batCard(t){const m=me(),p=plotOf(t.isl,t.i),b=p&&p.b,att=t.a===m,opp=att?t.d:t.a;let act='';
- if(t.st==='wait')act=att?`<p class="sub">⏳ 等 ${esc(opp)} 接受挑戰…（一天內沒接受會退回押金）</p><div class="igrow"><button class="btn" data-igbt="cancel:${t.id}">取消挑戰</button></div>`:`<p>押金 🪙 ${t.stake}・你的守城加分 +${t.def}</p><p class="sub">兩人要同時在線上：按「接受」後，等 ${esc(opp)} 按「準備好了」就會開始。</p><div class="igrow"><button class="btn igo" data-igbt="ready:${t.id}">⚔️ 接受挑戰</button><button class="btn" data-igbt="decline:${t.id}">婉拒</button></div>`;
- else if(t.st==='acc')act=att?`<p><b>${esc(opp)} 接受挑戰了！</b>準備好就按下去，6 秒後開始。</p><div class="igrow"><button class="btn igo big" data-igbt="ready:${t.id}">我準備好了！</button><button class="btn" data-igbt="cancel:${t.id}">取消</button></div>`:`<p class="sub">⏳ 等 ${esc(opp)} 按「準備好了」…請不要離開這個畫面。</p>`;
+ if(t.st==='wait')act=att?`<p class="sub">⏳ 等 ${esc(opp)} 接受挑戰…（老師的對戰時間結束還沒開始，押金會退回）</p><div class="igrow"><button class="btn" data-igbt="cancel:${t.id}">取消挑戰</button></div>`:`<p>押金 🪙 ${t.stake}・你的守城加分 +${t.def}</p><p class="sub">兩人要同時在線上：按「接受」後，等 ${esc(opp)} 按「準備好了」就會開始。</p><div class="igrow"><button class="btn igo" data-igbt="ready:${t.id}" ${winOpen()?'':'disabled'}>⚔️ 接受挑戰</button><button class="btn" data-igbt="decline:${t.id}">婉拒</button></div>`;
+ else if(t.st==='acc')act=att?`<p><b>${esc(opp)} 接受挑戰了！</b>準備好就按下去，6 秒後開始。</p><div class="igrow"><button class="btn igo big" data-igbt="ready:${t.id}" ${winOpen()?'':'disabled'}>我準備好了！</button><button class="btn" data-igbt="cancel:${t.id}">取消</button></div>`:`<p class="sub">⏳ 等 ${esc(opp)} 按「準備好了」…請不要離開這個畫面。</p>`;
  else if(t.st==='live')act=`<p><b>對戰進行中！</b></p><div class="igrow"><button class="btn igo" data-ig="openBattle">回到對戰</button></div>`;
  else if(t.st==='done'){const w=(t.win==='a')===att;act=`<p>${w?'🏆 你贏了！':'差一點！'}　${esc(t.a)} ${t.sa}：${t.sd} ${esc(t.d)}${t.def?`（含守城 +${t.def}）`:''}</p>`}
- else act=`<p class="sub">${t.st==='exp'?'⌛ 對方沒有回應，已取消':'已取消'}${att?'，押金已退回':''}</p>`;
+ else act=`<p class="sub">${t.st==='exp'?'⌛ 對戰時間結束了，沒有開始，已取消':'已取消'}${att?'，押金已退回':''}</p>`;
  return `<div class="igmc">${b?icon(b):''}<div><b>⚔️ ${att?`我向 ${esc(opp)} 挑戰`:`${esc(opp)} 向你挑戰`}：爭奪${b?esc(bname(b)):'建設'}</b><p class="sub">公道價 🪙 ${t.val}・押金 🪙 ${t.stake}</p>${act}</div></div>`}
 function rules(){return `<section class="band igrules"><h3>📜 島主大作戰規則</h3><div class="igrg">
- <div><b>⭐ 積分和 🪙 學習幣</b><p>完成學習挑戰得到的每 1 滴水 💧，都會算 ⭐10 積分和 🪙10 學習幣（水滴還是可以澆花）。積分只增加不扣，決定等級；學習幣拿來蓋建設、出價和對戰押金。Lv${OPEN_LV}（${LV[OPEN_LV-1][0]/10} 滴水）開始可以蓋島。</p></div>
- <div><b>🏗️ 等級解鎖</b><p>${LV.map(([p,n],i)=>{const u=ORDER.filter(t=>B[t].lv===i+1).map(t=>B[t].n);if(BR.lv===i+1)u.push('橋');return `Lv${i+1} ${n}（${p/10} 滴水）${u.length?'：'+u.join('、'):''}`}).join('<br>')}</p></div>
+ <div><b>🌸 等級和 🪙 學習幣</b><p>等級看花園開了幾朵花：每開滿 30 朵花升一級，Lv${OPEN_LV}（${LV[OPEN_LV-1][0]} 朵花）才能開始蓋島。完成學習挑戰得到的每 1 滴水 💧 會存成 🪙10 學習幣（水滴還是可以澆花），拿來蓋建設、出價和對戰押金。</p></div>
+ <div><b>🏗️ 等級解鎖</b><p>${LV.map(([p,n],i)=>{const u=ORDER.filter(t=>B[t].lv===i+1).map(t=>B[t].n);if(BR.lv===i+1)u.push('橋');return `Lv${i+1} ${n}（${p} 朵花）${i===0?'：只有花園':u.length?'：'+u.join('、'):''}`}).join('<br>')}</p></div>
  <div><b>🤝 協商收購</b><p>自己 12 塊地蓋滿、有橋，才能收購。出價只能是公道價的 80%～200%，開場白用系統的禮貌句子；出價的學習幣先保管。對方可以接受、還價或婉拒，最多來回 3 次，兩天沒回自動取消並退錢。</p></div>
- <div><b>⚔️ 對戰爭奪</b><p>押金是公道價的 30%。對方接受、兩人都按「準備好了」後，同時回答 ${QN} 題，每題 15 秒。答對 100 分＋剩下秒數 × 6。守方的城堡每座塔 +20、護城河 +40（最多 150）。挑戰方分數比較高就拿下建設、押金退回，守方拿公道價 20% 安慰金；平手或輸了，押金歸守方。</p></div>
- <div><b>🛡️ 公平保護</b><p>每個人的家不能被收購或挑戰；Lv1～2 新手島受保護；剛換主人的建設保護 24 小時；每人每天最多發起 3 次挑戰。</p></div></div></section>`}
+ <div><b>⚔️ 對戰爭奪</b><p>只有老師在課堂上開放「對戰時間」才能挑戰，在家不能和別人連線對戰。押金是公道價的 30%。對方接受、兩人都按「準備好了」後，同時回答 ${QN} 題，每題 15 秒。答對 100 分＋剩下秒數 × 6。守方的城堡每座塔 +20、護城河 +40（最多 150）。挑戰方分數比較高就拿下建設、押金退回，守方拿公道價 20% 安慰金；平手或輸了，押金歸守方。</p></div>
+ <div><b>🛡️ 公平保護</b><p>每個人的家不能被收購或挑戰；剛換主人的建設保護 24 小時；每人每天最多發起 3 次挑戰。</p></div></div></section>`}
 
 /* ---------- negotiation & battle ---------- */
 let NG=null;
@@ -3567,7 +3572,7 @@ function nego(){const I=isl(X.sel.n),p=I.plots[X.sel.i],b=p.b,v=val(b);NG={n:I.n
 function challenge(n,i){const I=isl(n),p=I.plots[i],b=p.b,v=val(b),st=r5(v*.3);X.ch={n,i,v,st};
  modal(`<h3>⚔️ 向 ${esc(p.ow)} 下挑戰帖</h3><div class="igmc">${icon(b)}<div><b>爭奪：${esc(bname(b))}</b><p class="sub">公道價 🪙 ${v}</p></div></div>
  <dl class="igkv"><dt>押金</dt><dd>🪙 ${st}（輸了歸 ${esc(p.ow)}）</dd><dt>題目</dt><dd>${QN} 題、每題 15 秒，兩人同時作答</dd><dt>算分</dt><dd>答對 100 分＋剩下秒數 × 6</dd><dt>守城加分</dt><dd>${esc(p.ow)} +${defBonus(I.n===p.ow?I:{plots:[]})} 分</dd></dl>
- <p class="sub">${esc(p.ow)} 要按「接受」，你再按「準備好了」，兩人同時在線上才會開始。一天內沒接受，押金會退回。</p><div class="igrow"><button class="btn igo big" data-ig="chSend">送出挑戰帖</button><button class="btn" data-ig="closeM">先不要</button></div>`)}
+ <p class="sub">${esc(p.ow)} 要按「接受」，你再按「準備好了」，兩人同時在線上才會開始。老師的對戰時間結束前沒開始，押金會退回。</p><div class="igrow"><button class="btn igo big" data-ig="chSend">送出挑戰帖</button><button class="btn" data-ig="closeM">先不要</button></div>`)}
 /* 題目：用網站裡國語課的語詞，兩人用同一個種子出一樣的題目 */
 function rng(seed){let a=seed>>>0;return ()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 let POOL=null;
@@ -3580,7 +3585,7 @@ function qset(seed){const R=rng(seed),P=pool(),pk=a=>a[Math.floor(R()*a.length)]
 const score=L=>(L||[]).reduce((s,x)=>s+(x&&x.ok?100+Math.floor(Math.max(0,15-Math.min(15,+x.t||15))*6):0),0);
 let BT=null,BTI=null;
 function liveBattle(){if(!X.st)return null;return X.st.battles.find(b=>b.st==='live'&&nowS()<b.t0+QN*QS+8000)||null}
-function battleTick(){const b=liveBattle();
+function battleTick(){if(isT())return;const b=liveBattle();
  if(b&&!X.seen['x'+b.id]){if(!BT||BT.id!==b.id){BT={id:b.id,qs:qset(b.seed),side:b.a===me()?'a':'d'};X.ans[b.id]=X.ans[b.id]||[]}if(!BTI)BTI=setInterval(drawBattle,200);drawBattle();return}
  if(BT){const done=X.st&&X.st.battles.find(x=>x.id===BT.id&&x.st==='done');if(done&&!X.seen[done.id]){X.seen[done.id]=1;clearInterval(BTI);BTI=null;const w=(done.win==='a')===(done.a===me());modal(`<div class="igc"><p class="igbig">${w?'🏆 你贏了！':done.sa===done.sd?'平手':'差一點！'}</p><p>${esc(done.a)} <b>${done.sa}</b> ： <b>${done.sd}</b> ${esc(done.d)}${done.def?`（含守城 +${done.def}）`:''}</p><p>${w?(done.a===me()?'建設插上你的旗子了！押金退回。':'你守住了！押金歸你。'):(done.a===me()?'押金歸對方。多練習，下次再挑戰！':'建設被拿走了，但你得到公道價 20% 的安慰金。')}</p><button class="btn big" data-ig="closeM">好</button></div>`);BT=null;redraw(1)}}}
 function drawBattle(){const b=X.st&&X.st.battles.find(x=>BT&&x.id===BT.id);if(!b||!BT)return;const ns=nowS(),el=ns-b.t0,side=BT.side,os=side==='a'?'d':'a',opp=side==='a'?b.d:b.a,mine=X.ans[b.id];
@@ -3600,9 +3605,11 @@ function answer(j){const b=X.st.battles.find(x=>BT&&x.id===BT.id);if(!b)return;c
 
 /* ---------- events ---------- */
 function open(){if(V.view==='play'&&typeof G!=='undefined'&&G&&!G.done&&G.n&&typeof confirmLeave==='function'&&!confirmLeave())return;if(typeof animStop==='function')animStop();V.view='island';X.sig='';X.sel=null;X.draft=null;render();window.scrollTo(0,0);if(X.st)refresh()}
-document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-ig],[data-igt],[data-igv],[data-igp],[data-igb],[data-igbuild],[data-igo],[data-igm],[data-igbt],[data-igq],[data-igopen]');if(!t||t.disabled)return;
+document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-ig],[data-igw],[data-igt],[data-igv],[data-igp],[data-igb],[data-igbuild],[data-igo],[data-igm],[data-igbt],[data-igq],[data-igopen]');if(!t||t.disabled)return;
  if(!t.closest('.igw')&&!t.closest('#igov')&&!t.dataset.igopen)return;e.preventDefault();e.stopPropagation();const d=t.dataset;
  if(d.igopen){open();return}
+ if(d.igw!=null){if(await op({k:'window',min:+d.igw},+d.igw?'⚔️ 對戰時間開放了！':'對戰時間結束了'))redraw(1);return}
+ if(isT()&&(d.igp!=null||d.igb))return;
  if(d.igt){X.tab=d.igt;X.sel=null;X.draft=null;if(d.igt==='visit'&&!X.visit&&others()[0])X.visit=others()[0].n;redraw(1);refresh();return}
  if(d.igv){X.visit=d.igv;X.sel=null;redraw(1);return}
  const curN=()=>X.tab==='me'?me():X.visit;
@@ -3640,7 +3647,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t.id==='igngr'&&NG){NG
 document.addEventListener('change',e=>{if(e.target.id==='igphr'&&NG)NG.m=+e.target.value});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('g.igp')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 /* 自動更新：對戰中每 2 秒、等對方時每 4 秒、平常每 15 秒 */
-setInterval(()=>{if(!me()||!X.st)return;const active=V.view==='island'||BT;if(!active)return;const bs=X.st.battles,m=me();
+setInterval(()=>{if((!me()&&!isT())||!X.st)return;const active=V.view==='island'||BT;if(!active)return;const bs=X.st.battles,m=me();
  const live=bs.some(b=>b.st==='live'),pend=bs.some(b=>b.st==='acc'||(b.st==='wait'&&b.a===m)),gap=live||BT?2000:pend?4000:15000;
  if(Date.now()-X.last>gap&&!X.busy)refresh();if(live)battleTick()},1000);
 const css=document.createElement('style');css.textContent=`
@@ -3693,11 +3700,18 @@ const css=document.createElement('style');css.textContent=`
 .igtimer{height:12px;background:#cfe3ee;border-radius:9px;overflow:hidden}.igtimer i{display:block;height:100%;background:#f0703c}
 .igvs{display:grid;gap:6px;margin:8px 0}.igvs div{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.5em;gap:8px;align-items:center;font-weight:700}
 .igvb{height:16px;background:#cfe3ee;border-radius:9px;overflow:hidden}.igvb i{display:block;height:100%;border-radius:9px;transition:width .4s}.igvs em{font-style:normal;text-align:right}
+.igwin{background:#fff1ea;border:2px solid #f0703c;border-radius:14px;padding:8px 12px;font-weight:700;margin:6px 0}.igtl{margin:6px 0 0;padding-left:20px}
 .igrules{max-width:1240px;margin:16px auto 0}.igrules h3{margin:0 0 8px}
 .igrg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
 .igrg>div{background:#fff8e6;color:#14303f;border-radius:18px;padding:12px 14px}.igrg p{margin:6px 0 0;font-size:16px}
 @media (prefers-reduced-motion:reduce){.igvb i{transition:none}}`;
 document.head.appendChild(css);
+function teacherView(){if(!X.st){if(!X.err)refresh();return `<section class="band igw">${tHead()}<div class="igpanel">${X.err?`<p class="igwhy">${esc(X.err)}</p><button class="btn" data-ig="retry">再試一次</button>`:'<p class="sub">正在讀全班的小島…</p>'}</div></section>`}
+ const O=X.st.isl.slice().sort((a,b)=>String(a.n).localeCompare(String(b.n),'zh-Hant'));if(!O.find(i=>i.n===X.visit)&&O[0])X.visit=O[0].n;const I=O.find(i=>i.n===X.visit),bs=X.st.battles.slice().sort((a,b)=>b.at-a.at);
+ const ctl=winOpen()?`<p class="igwin">⚔️ 對戰時間開放中，到 ${hm(X.st.cfg.bu)} 結束。</p><div class="igrow"><button class="btn igo" data-igw="20">改成 20 分鐘後結束</button><button class="btn" data-igw="0">結束對戰時間</button></div>`:`<p>現在<b>沒有開放對戰</b>。學生只能蓋島和寫信協商，不能挑戰。</p><div class="igrow">${[20,40,60].map(m=>`<button class="btn igo" data-igw="${m}">開放 ${m} 分鐘</button>`).join('')}</div>`;
+ return `<section class="band igw">${tHead()}<div class="iggame"><div><div class="igpanel"><h3>⚔️ 對戰時間</h3>${ctl}<p class="sub">只有開放時間內，學生才能下挑戰帖、接受和開始對戰。時間到了還沒開始的挑戰會自動取消、退回押金；正在進行的對戰會打完。</p>${bs.length?`<h3 style="margin-top:12px">今天的對戰</h3><ul class="igtl">${bs.map(b=>`<li>${esc(b.a)} → ${esc(b.d)}：${b.st==='done'?`${b.sa}：${b.sd}，${b.win==='a'?esc(b.a)+' 贏':esc(b.d)+' 守住'}`:b.st==='live'?'對戰中':b.st==='wait'?'等對方接受':b.st==='acc'?'等挑戰方準備':'已取消'}</li>`).join('')}</ul>`:''}</div></div>
+ <div class="igpanel"><h3>全班的小島（${O.length} 座）</h3>${O.length?`<div class="igchips">${O.map(o=>`<button class="igchip${o.n===X.visit?' on':''}" data-igv="${esc(o.n)}"><span class="igdot" style="background:${colOf(o.n)}"></span>${esc(o.n)}・Lv${o.lv||1}</button>`).join('')}</div>${I?islandSVG(I,false):''}`:'<p class="sub">還沒有學生開島（要開滿 30 朵花）。</p>'}</div></div></section>${rules()}`}
+function tHead(){return `<div class="ighead"><div class="igttl"><button class="btn" data-ig="home">‹ 回首頁</button><h2>🏝️ 島主大作戰・老師</h2></div></div>`}
 window.IGM={view:islandGame,open};
 })();
 

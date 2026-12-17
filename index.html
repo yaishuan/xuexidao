@@ -3570,7 +3570,10 @@ const closeM=()=>{const o=document.getElementById('igov');if(o)o.classList.remov
 /* ---------- 書信：照課本範本「稱呼→招呼→內容→祝福語→署名→日期」，加上信封（直式/橫式）；全部用點選 ---------- */
 const ROADS=[['花園路','101'],['彩虹街','102'],['海風路','103'],['燈塔路','104'],['椰子街','105'],['貝殼路','106'],['星星街','107'],['森林路','108']];
 const hsh=s=>[...String(s)].reduce((h,c)=>(h*31+c.codePointAt(0))>>>0,7);
-const addrOf=n=>{const h=hsh(n),r=ROADS[h%ROADS.length];return {zip:r[1]+String(100+Math.floor(h/480)%900).slice(0,3),addr:`松山智慧學習島${r[0]}${1+(Math.floor(h/8)%60)}號`}};
+const KIDS=['邱宇翔','王柏皓','謝秉軒','郭旭禮'];
+const addrOf=n=>{const o=((X.st&&X.st.isl)||[]).map(i=>i.n).filter(k=>!KIDS.includes(k)).sort();const L=[...KIDS,...o];if(!L.includes(n))L.push(n);const used=new Set(),usedA=new Set();let res;
+ for(const k of L){const h=hsh(k);let r=h%8;if(used.size<8)while(used.has(r))r=(r+1)%8;used.add(r);let no=1+(Math.floor(h/8)%60);while(usedA.has(r+':'+no))no=no%60+1;usedA.add(r+':'+no);
+  if(k===n)res={zip:ROADS[r][1]+String(100+Math.floor(h/480)%900).slice(0,3),addr:`松山智慧學習島${ROADS[r][0]}${no}號`}}return res};
 const LP={
  s:{n:'稱呼（對收信人的稱呼）',o:t=>[`親愛的${t}：`,`${t}同學：`,`親愛的${t}同學：`]},
  g:{n:'問候的話',o:()=>['收信平安！','你好！','最近好嗎？']},

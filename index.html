@@ -3569,26 +3569,26 @@ const closeM=()=>{const o=document.getElementById('igov');if(o)o.classList.remov
 /* ---------- 書信：照課本範本「稱呼→招呼→內容→祝福語→署名→日期」，加上信封（直式/橫式）；全部用點選 ---------- */
 const ROADS=[['花園路','101'],['彩虹街','102'],['海風路','103'],['燈塔路','104'],['椰子街','105'],['貝殼路','106'],['星星街','107'],['森林路','108']];
 const hsh=s=>[...String(s)].reduce((h,c)=>(h*31+c.codePointAt(0))>>>0,7);
-const addrOf=n=>{const h=hsh(n),r=ROADS[h%ROADS.length];return {zip:r[1],addr:`松山智慧學習島${r[0]}${1+(Math.floor(h/8)%60)}號`}};
+const addrOf=n=>{const h=hsh(n),r=ROADS[h%ROADS.length];return {zip:r[1]+String(100+Math.floor(h/480)%900).slice(0,3),addr:`松山智慧學習島${r[0]}${1+(Math.floor(h/8)%60)}號`}};
 const LP={
- s:{n:'稱呼',o:t=>[`${t}同學：`,`親愛的${t}：`,`${t}：`]},
- g:{n:'招呼',o:()=>['你好！','最近好嗎？','好久不見，你好嗎？']},
- c1:{n:'內容（說明原因）',o:(t,b)=>[`我很喜歡你的${b}，`,`你的${b}蓋得好漂亮，`,`我一直很想要一間像你這樣的${b}，`]},
- c3:{n:'內容（請對方回覆）',o:()=>['不知道你願不願意賣給我？','請你考慮看看，好嗎？','如果你願意，請回信告訴我。']},
- z:{n:'祝福語',o:()=>[['祝','天天快樂'],['祝你','學業進步'],['敬祝','平安健康']]},
- nm:{n:'署名（自己的名字）',o:(t,b,m)=>[`${m} 敬上`,`${m} 上`,`你的同學 ${m} 敬上`]},
- d:{n:'日期',o:()=>{const x=new Date();return [`${x.getMonth()+1}月${x.getDate()}日`,`${x.getFullYear()-1911}年${x.getMonth()+1}月${x.getDate()}日`]}}
+ s:{n:'稱呼（對收信人的稱呼）',o:t=>[`親愛的${t}：`,`${t}同學：`,`親愛的${t}同學：`]},
+ g:{n:'問候的話',o:()=>['收信平安！','你好！','最近好嗎？']},
+ c1:{n:'書信內容（想告訴對方的事）',o:(t,b)=>[`我很喜歡你的${b}，`,`你的${b}蓋得好漂亮，`,`我一直很想要一間像你這樣的${b}，`]},
+ c3:{n:'書信內容（請對方回覆）',o:()=>['不知道你願不願意賣給我？','請你考慮看看，好嗎？','如果你願意，請回信告訴我。']},
+ z:{n:'祝福語',o:()=>[['祝','心想事成'],['祝','天天快樂'],['祝你','學業進步'],['敬祝','平安健康']]},
+ nm:{n:'寫信人（自己的名字）',o:(t,b,m)=>[`${m}上`,`${m}敬上`,`你的同學${m}上`]},
+ d:{n:'寫信日期',o:()=>{const x=new Date(),C=n=>n<=10?'〇一二三四五六七八九十'[n]:n<20?'十'+(n%10?'〇一二三四五六七八九'[n%10]:''):'〇一二三四五六七八九'[Math.floor(n/10)]+'十'+(n%10?'〇一二三四五六七八九'[n%10]:''),m=x.getMonth()+1,d=x.getDate();return [`${C(m)}月${C(d)}日`,`${m}月${d}日`]}}
 };
 const LORD=['s','g','c1','c3','z','nm','d'];
 const SLOT={tn:['收件人姓名','to','n'],tz:['收件人郵遞區號','to','zip'],ta:['收件人地址','to','addr'],fn:['寄件人姓名','fr','n'],fz:['寄件人郵遞區號','fr','zip'],fa:['寄件人地址','fr','addr']};
 function ltText(N){const L=N.L,o=k=>LP[k].o(N.to,N.bn,me()),z=L.z>=0?o('z')[L.z]:null;
  return {s:L.s>=0?o('s')[L.s]:'',g:L.g>=0?o('g')[L.g]:'',b:(L.c1>=0?o('c1')[L.c1]:'')+`我願意用 ${N.price} 個學習幣跟你買，`+(L.c3>=0?o('c3')[L.c3]:''),z1:z?z[0]:'',z2:z?z[1]:'',n:L.nm>=0?o('nm')[L.nm]:'',d:L.d>=0?o('d')[L.d]:''}}
 function paper(t,live){const f=(v,ph,cls)=>`<p class="${cls}">${v?esc(v):`<span class="igph">（${ph}）</span>`}</p>`;
- return `<div class="igpaper">${f(t.s,'1 稱呼','l0')}${f(t.g,'2 招呼','l2')}<p class="l2">${live?`<span id="igLB">${esc(t.b)}</span>`:esc(t.b)}</p>${f(t.z1,'4 祝福語','l2')}${t.z2?f(t.z2,'','l0'):''}${f(t.n,'5 署名','lr')}${f(t.d,'6 日期','lr')}</div>`}
+ return `<div class="igpaper">${f(t.s,'1 稱呼','l0')}${f(t.g,'2 問候的話','l2')}<p class="l2">${live?`<span id="igLB">${esc(t.b)}</span>`:esc(t.b)}</p>${f(t.z1,'4 祝福語','l2')}${t.z2?f(t.z2,'','l0'):''}${f(t.n,'5 寫信人','lr')}${f(t.d,'6 寫信日期','lr')}</div>`}
 function envHTML(type,E,act,bad){const vt=t=>type==='v'?Array.from(String(t)).map(ch=>`<span class="igch">${esc(ch)}</span>`).join(''):esc(t);const sl=k=>{const v=E[k];const lab=SLOT[k][0];if(!act)return `<span class="igev ${k}"><span class="igvt">${vt(v||'')}</span></span>`;return `<button class="igslot ${k}${v?' on':''}${bad&&bad[k]?' bad':''}${NG&&NG.pick===k?' pk':''}" data-igs="${k}"><span class="igvt">${vt(v||lab)}</span></button>`};
- const zip=k=>{const v=E[k]||'';if(act&&!v)return `<span class="igzw">${sl(k)}</span>`;return `<span class="igzw"><span class="igzip${bad&&bad[k]?' bad':''}">${[0,1,2].map(i=>`<b class="igzd">${esc(v[i]||'')}</b>`).join('')}</span>${act?`<button class="igzipb" data-igs="${k}" aria-label="改${SLOT[k][0]}">✎</button>`:''}</span>`};
- if(type==='v')return `<div class="igenv v"><div class="igtop"><div class="igstamp">郵票</div>${zip('tz')}</div><div class="igbody"><div class="igcol igta">${sl('ta')}</div><div class="igcol igtn">${sl('tn')}<b class="igshou">收</b></div><div class="igcol igfa">${sl('fa')}</div><div class="igcol igfn">${sl('fn')}</div></div><div class="igbot">${zip('fz')}</div></div>`;
- return `<div class="igenv h"><div class="igtop"><div class="igfrom">${zip('fz')}<div>${sl('fa')}</div><div>${sl('fn')}</div></div><div class="igstamp">郵票</div></div><div class="igto">${zip('tz')}<div>${sl('ta')}</div><div class="igtnh">${sl('tn')} <b>收</b></div></div></div>`}
+ const zip=k=>{const v=E[k]||'';if(act&&!v)return `<span class="igzw">${sl(k)}</span>`;return `<span class="igzw"><span class="igzip${bad&&bad[k]?' bad':''}">${(v.length>3?[0,1,2,-1,3,4,5]:[0,1,2]).map(i=>i<0?'<b class="igzdash">-</b>':`<b class="igzd">${esc(v[i]||'')}</b>`).join('')}</span>${act?`<button class="igzipb" data-igs="${k}" aria-label="改${SLOT[k][0]}">✎</button>`:''}</span>`};
+ if(type==='v')return `<div class="igenv v"><div class="igtop"><div class="igstamp">貼郵<br>票處</div>${zip('tz')}</div><div class="igbody"><div class="igcol igta">${sl('ta')}</div><div class="igcol igtn">${sl('tn')}<b class="igshou">啟</b></div><div class="igcol igfa">${sl('fa')}${sl('fn')}</div></div><div class="igbot">${zip('fz')}</div></div>`;
+ return `<div class="igenv h"><div class="igtop"><div class="igfrom">${zip('fz')}<div class="igfl">${sl('fa')}${sl('fn')}</div></div><div class="igstamp">貼郵<br>票處</div></div><div class="igto">${zip('tz')}<div>${sl('ta')}</div><div class="igtnh">${sl('tn')} <b>啟</b></div></div></div>`}
 function nego(fake){let to,b,v,n,i;
  if(fake){to='小海';b={t:'farm',o:{crop:3,fence:1}};v=val(b);n='';i=0}else{const I=isl(X.sel.n),p=I.plots[X.sel.i];b=p.b;v=val(b);to=p.ow;n=I.n;i=X.sel.i}
  const pr=Math.min(v,Math.min(r5(v*2),coins())),A=addrOf(to),Me=addrOf(me()),cand={};
@@ -3764,6 +3764,8 @@ const css=document.createElement('style');css.textContent=`
 .igpaper p{margin:0}.igpaper .l2{text-indent:2em}.igpaper .lr{text-align:right}.igph{color:#b8a98a;font-size:16px}
 .igbox:has(.igletw),.igbox:has(.igenvw){width:min(900px,100%)}
 .igenvw{display:flex;justify-content:center;margin:8px 0}
+.igzdash{font-weight:700;color:#d8463b;align-self:center}.igenv .igzd{width:22px!important;height:28px!important;font-size:16px!important}.igfl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.igenv.v .igtn{border:2px solid #d8463b;border-radius:4px;padding:10px 6px;margin:4px 0}.igenv.v .igfa{gap:4px}.igstamp{font-size:11px;text-align:center}
 .igenv{position:relative;box-sizing:border-box;background:#fff;border:2px solid #d6c7a1;border-radius:8px;box-shadow:0 3px 0 #e8dcc0;color:#14303f;font-family:"LXGW WenKai TC","Noto Sans TC",serif;padding:12px;display:flex;flex-direction:column;gap:8px;text-align:left}
 .igenv.v{width:300px;max-width:92vw;min-height:520px}.igenv.h{width:560px;max-width:94vw;min-height:300px}
 .igtop{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}

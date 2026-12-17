@@ -178,6 +178,8 @@ const SK=[
  {k:'lose',n:'輸了也不生氣',s:'這一年，我學會了玩遊戲輸了也不生氣，還會說「下次再加油」。',p:'輸了還能笑著說加油，真是有風度的好孩子。',m:'這星期玩遊戲後，不管輸贏都跟同學說「謝謝你陪我玩」。'}
 ];
 const GREET=['收信平安！','您好！北極現在一定很冷吧？','您好！您和麋鹿們最近好嗎？','您好！快到聖誕節了，您一定很忙吧？'];
+const WISHT=['如果可以，我希望能收到{x}。','請問我可以得到{x}嗎？','我很想要{x}，如果您不忙，可以送給我嗎？'];
+const OTHER=['我也希望媽媽工作不要太累。','我也希望爺爺奶奶身體健康。','我也希望我的同學每天都開心。','我也希望全世界的小朋友都收到禮物。'];
 const BLESS=[['祝','聖誕快樂'],['祝','心想事成'],['祝您','身體健康'],['敬祝','平安快樂']];
 const ROADS=[['花園路','101'],['彩虹街','102'],['海風路','103'],['燈塔路','104'],['椰子街','105'],['貝殼路','106'],['星星街','107'],['森林路','108']];
 const hsh=s=>[...String(s)].reduce((h,c)=>(h*31+c.codePointAt(0))>>>0,7);
@@ -185,7 +187,9 @@ const addrOf=n=>{const h=hsh(n),r=ROADS[h%ROADS.length];return {zip:r[1],addr:`�
 const ZH='〇一二三四五六七八九';
 const zhn=n=>n<=10?(n==10?'十':ZH[n]):n<20?'十'+ZH[n-10]:ZH[Math.floor(n/10)]+'十'+(n%10?ZH[n%10]:'');
 const today=()=>{const d=new Date();return zhn(d.getMonth()+1)+'月'+zhn(d.getDate())+'日'};
-const blank=name=>({name,step:1,greet:'',did:'',gift:'',more:'',bless:-1,mon:0,day:0,quiz:null,feel:null,env:{},envMode:'v',paper:'v',sentAt:0,read:false,ticks:[]});
+const blank=name=>({name,step:1,greet:'',skill:'',didX:'',wishX:'',wishTpl:-1,other:'',bless:-1,mon:0,day:0,quiz:null,feel:null,env:{},envMode:'v',paper:'v',sentAt:0,read:false,ticks:[]});
+const wishOf=L=>L.wishX&&L.wishTpl>=0?WISHT[L.wishTpl].replace('{x}',L.wishX.trim()):'';
+const skOf=L=>(SK.find(x=>x.k===L.skill)||{}).s||'';
 const dateOf=L=>L.mon&&L.day?zhn(+L.mon)+'月'+zhn(+L.day)+'日':'';
 let D={kids:['邱宇翔','王柏皓','謝秉軒','郭旭禮'],cur:'',school:'',speed:1,mode:'now',L:{}};
 let S=null, envPick=null, labels=true, timers=[];
@@ -213,30 +217,29 @@ const HERO=`<svg viewBox="0 0 520 420"><rect x="0" y="0" width="520" height="420
 function paperHTML(rows,mode,extra,cls){
   return `<div class="paper ${mode==='v'?'vt':''} ${labels?'':'nolb'} ${cls||''}">${extra||''}${rows.map(([c,lb,h])=>`<p class="${c}">${lb?`<span class="lb">${lb}</span>`:''}${h}</p>`).join('')}</div>`}
 function letterHTML(L,showPm){
-  const ph=(v,t)=>v?esc(v):`<span class="ph">${t}</span>`,b=BLESS[L.bless];
+  const ph=(v,t)=>v?esc(v):`<span class="ph">${t}</span>`,b=BLESS[L.bless],dx=L.didX.trim(),ow=L.other&&L.other!=='none';
   return paperHTML([
    ['','稱呼','親愛的聖誕老公公：'],
    ['in','問候的話',ph(L.greet,'（問候的話）')],
-   ['in','書信內容',ph(L.did,'（我做到的事）')],
-   ['in','',ph(L.gift,'（我想要的禮物）')],
-   ...(L.more||!showPm?[['in','',ph(L.more,'（還想說的話，可以不寫）')]]:[]),
+   ['in','書信內容',ph(skOf(L),'（我做到的好行為）')+(dx?esc(dx.replace(/[。！!]?$/,'。')):showPm?'':'<span class="ph">（自己寫一句）</span>')],
+   ['in','',ph(wishOf(L),'（我想要的禮物）')],
+   ...(ow?[['in','',esc(L.other)]]:!L.other&&!showPm?[['in','','<span class="ph">（為別人許願，可以不選）</span>']]:[]),
    ['in','祝福的話',b?esc(b[0]):'<span class="ph">（祝）</span>'],
    ['','',b?esc(b[1]):'<span class="ph">（祝福的話）</span>'],
    ['r','寫信人',esc(L.name)+' 上'],
    ['r','寫信日期',ph(dateOf(L),'（日期）')]],L.paper,showPm?`<div class="pm">北極郵局<br>${esc(dateOf(L))}<br>已收到</div>`:'');
 }
 const polite=w=>/(請|希望|可以|能不能|如果)/.test(w)&&!/我要/.test(w);
-const KW=[['turn',/排隊|輪流|插隊|等/],['share',/分享|借/],['calm',/生氣|深呼吸|冷靜|哭/],['help',/幫/],['listen',/聽/],['lose',/輸/],['polite',/請|謝謝|對不起|禮貌/]];
-const skill=()=>{const k=(KW.find(([k,r])=>r.test(S.did))||[])[0];return SK.find(x=>x.k===k)};
-const careOthers=()=>/(媽|爸|爺|奶|阿公|阿嬤|外公|外婆|同學|老師|弟|妹|哥|姊|姐|家人|大家|朋友|小朋友)/.test(S.more);
-function checks(){const g=S.gift.trim();return [
+const skill=()=>SK.find(x=>x.k===S.skill);
+const careOthers=()=>!!S.other&&S.other!=='none';
+function checks(){return [
  [!!S.greet,'我有選問候的話','寫信先問好，是一種禮貌。'],
- [S.did.trim().length>=4,'我有寫自己做到的事','寫一寫：這一年，你做到了什麼好行為？'],
- [g.length>=2,'我有寫想要的禮物','寫一寫你想要的禮物。'],
- [g.length>=2&&polite(g),'我用有禮貌的話說出想要的禮物','試試看用「如果可以，我希望能收到……」，不要說「我要」。'],
+ [!!S.skill,'我有選自己做到的好行為','選一個你在社會技巧課學會、而且真的做到的。'],
+ [S.didX.trim().length>=2,'我有自己寫一句話','自己寫一句：你什麼時候做到的？'],
+ [!!wishOf(S),'我用有禮貌的話說出想要的禮物','寫上禮物，再選一種有禮貌的說法。'],
  [S.bless>=0,'我有選祝福的話','「祝」空兩格；下一行的祝福話要頂格。'],
  [!!dateOf(S),'我有選寫信日期','選一選今天是幾月幾日。']]}
-function bonus(){const all=S.did+S.gift+S.more;return [[/謝/.test(all),'加分：我有說「謝謝」'],[careOthers(),'加分：我也想到了別人']]}
+function bonus(){return [[careOthers(),'加分：我也為別人許了一個願']]}
 
 /* ---------- render ---------- */
 function head(){
@@ -264,21 +267,21 @@ function startView(){
   </div>${HERO}</div>`;
 }
 function writeView(){
-  const gp=S.gift.trim(),gh=!gp?'':polite(gp)?'<p class="ghint ok">很有禮貌！</p>':'<p class="ghint no">試試看換成「如果可以，我希望能收到……」，會更有禮貌喔！</p>';
-  return `<h2>第一步：照書信格式寫信</h2><p class="sub">問候的話和祝福的話用選的；書信內容要自己寫，說出你想告訴聖誕老公公的話。旁邊的信紙會跟著變喔！</p>
+  return `<h2>第一步：照書信格式寫信</h2><p class="sub">點選句子，再自己寫一句、寫上想要的禮物。旁邊的信紙會跟著變喔！</p>
   <div class="write"><div>
    <div class="part"><h3><span class="tag">稱呼</span>對收信人的稱呼</h3><p class="hint">稱呼要頂格寫，後面加冒號「：」。</p><div class="chips"><span class="chip on">親愛的聖誕老公公：</span></div></div>
    <div class="part"><h3><span class="tag">問候的話</span>選一句問候的話 ${say('選一句問候的話。問候的話要空兩格。')}</h3><div class="chips">${GREET.map(t=>`<button class="chip ${S.greet===t?'on':''}" data-greet="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>
-   <div class="part"><h3><span class="tag">書信內容①</span>這一年，我做到了什麼事？ ${say('這一年，你做到了什麼好行為？自己寫寫看。')}</h3>
-     <p class="hint">自己寫寫看。例如：這一年，我學會了排隊不插隊。</p>
-     <textarea id="f-did" data-f="did" rows="3" placeholder="這一年，我……">${esc(S.did)}</textarea>
-     <p class="ideas">想不到可以想想社會技巧課：${SK.map(x=>x.n).join('、')}</p></div>
-   <div class="part"><h3><span class="tag">書信內容②</span>我想要的禮物 ${say('你想要什麼禮物？要用有禮貌的話來說，例如：如果可以，我希望能收到一本恐龍書。不要說：我要。')}</h3>
-     <p class="hint">用有禮貌的話說。例如：如果可以，我希望能收到一本恐龍書。</p>
-     <textarea id="f-gift" data-f="gift" rows="2" placeholder="如果可以，我希望能收到……">${esc(S.gift)}</textarea><div id="gh">${gh}</div></div>
-   <div class="part"><h3><span class="tag">書信內容③</span>還想說的話（可以不寫） ${say('還想跟聖誕老公公說什麼？可以說謝謝，也可以幫家人或同學許一個願望。')}</h3>
-     <p class="hint">可以說謝謝，或幫家人、同學許一個願。</p>
-     <textarea id="f-more" data-f="more" rows="2" placeholder="例如：謝謝您每年送禮物給小朋友。">${esc(S.more)}</textarea></div>
+   <div class="part"><h3><span class="tag">書信內容①</span>這一年我做到的好行為 ${say('這一年，你在社會技巧課學會了什麼好行為？選一個你真的做到的，再自己寫一句。')}</h3>
+     <p class="hint">選一個你在社會技巧課學會、而且真的做到的。</p>
+     <div class="chips">${SK.map(x=>`<button class="chip ${S.skill===x.k?'on':''}" data-skill="${x.k}">${x.n}</button>`).join('')}</div>
+     <p class="hint" style="margin-top:4px">再自己寫一句：你什麼時候做到的？</p>
+     <input id="f-didX" data-f="didX" value="${esc(S.didX)}" placeholder="例如：下課排隊喝水時，我沒有插隊。"></div>
+   <div class="part"><h3><span class="tag">書信內容②</span>有禮貌地說出想要的禮物 ${say('先寫你想要的禮物，再選一種有禮貌的說法。不要說：我要。')}</h3>
+     <p class="hint">先寫你想要的禮物，再選一種有禮貌的說法。</p>
+     <input id="f-wishX" data-f="wishX" value="${esc(S.wishX)}" placeholder="例如：一本恐龍書">
+     <div class="chips">${WISHT.map((w,i)=>`<button class="chip ${S.wishTpl===i?'on':''}" data-wt="${i}">${esc(w.replace('{x}','……'))}</button>`).join('')}</div></div>
+   <div class="part"><h3><span class="tag">書信內容③</span>要不要也為別人許一個願？ ${say('要不要也為家人或同學許一個願望？可以選一個，也可以選不用。')}</h3>
+     <div class="chips">${OTHER.map(o=>`<button class="chip ${S.other===o?'on':''}" data-other="${esc(o)}">${esc(o)}</button>`).join('')}<button class="chip ${S.other==='none'?'on':''}" data-other="none">這次不用</button></div></div>
    <div class="part"><h3><span class="tag">祝福的話</span>選一句祝福的話 ${say('選一句祝福的話。祝，要空兩格；下一行的祝福話要頂格寫。')}</h3><p class="hint">「祝」空兩格；下一行的祝福話要頂格。</p>
      <div class="chips">${BLESS.map((b,i)=>`<button class="chip ${S.bless===i?'on':''}" data-bless="${i}">${b[0]}…${b[1]}</button>`).join('')}</div></div>
    <div class="part"><h3><span class="tag">寫信人</span><span class="tag">寫信日期</span>寫在最後面</h3>
@@ -349,13 +352,13 @@ function runTrack(){
   if(t<=elapsed) fin(); else timers.push(setTimeout(fin,(t-elapsed)*1000));
 }
 function replyText(){
-  const k=skill(),nm=S.name,did=S.did.trim().replace(/[。！!，,\s]+$/,'');
-  const thx=/謝/.test(S.did+S.gift+S.more),oth=careOthers();
+  const k=skill(),nm=S.name,dx=S.didX.trim().replace(/[。！!，,\s]+$/,''),g=S.wishX.trim(),ow=careOthers();
+  const who=ow?(S.other.match(/希望(.+?)(工作|身體|每天|都)/)||[])[1]:'';
   return [
    `親愛的${nm}：`,
    `收信平安！我收到你的信了。北極郵局的小精靈把信送來時，麋鹿們都圍過來聽我念，大家都好開心！`,
-   `你在信裡說：「${did.length>46?did.slice(0,46)+'……':did}。」${k?`這真是了不起！${k.p}`:'我讀了好幾遍，真替你高興！'}`,
-   `你想要的禮物，你用了很有禮貌的話來說，我已經寫進我的大本子裡了。${thx?'謝謝你也跟我說謝謝，':''}${oth?'你還記得想到別人，真是一個會關心別人的孩子。':''}`,
+   `你說你學會了「${k?k.n:'新的好行為'}」${dx?`，還說「${dx.length>40?dx.slice(0,40)+'……':dx}」`:''}，這真是了不起！${k?k.p:''}`,
+   `你想要${g?'的'+g:'的禮物'}，你用了很有禮貌的話來說，我已經寫進我的大本子裡了。${ow?`你還記得為${who||'別人'}許願，真是一個會關心別人的孩子。`:''}`,
    `聖誕節前，請你完成下面的「好行為任務」，小精靈會在旁邊偷偷幫你加油喔！`,
    `祝`,`天天快樂`,`聖誕老公公 上`,`${today()}`];
 }
@@ -390,7 +393,6 @@ function teacherView(){
 function updPaper(){const p=$('paper');if(p)p.innerHTML=letterHTML(S)}
 document.addEventListener('input',e=>{
   const f=e.target.dataset.f;if(!f||!S)return;S[f]=e.target.tagName==='SELECT'?+e.target.value:e.target.value;
-  if(f==='gift'){const g=S.gift.trim(),h=$('gh');if(h)h.innerHTML=!g?'':polite(g)?'<p class="ghint ok">很有禮貌！</p>':'<p class="ghint no">試試看換成「如果可以，我希望能收到……」，會更有禮貌喔！</p>'}
   updPaper();save();
 });
 document.addEventListener('change',e=>{
@@ -403,7 +405,8 @@ document.addEventListener('click',e=>{
   if(d.say!==undefined){speak(d.say);return}
   if(b.id==='flyEnv'){drop();return}
   if(d.kid){openKid(d.kid);return}
-  if(d.greet!==undefined||d.bless!==undefined){if(d.greet!==undefined)S.greet=d.greet;else S.bless=+d.bless;b.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));updPaper();save();return}
+  if(d.wt!==undefined&&!S.wishX.trim()){toast('先在上面寫你想要的禮物');$('f-wishX').focus();return}
+  if(d.greet!==undefined||d.bless!==undefined||d.skill||d.other||d.wt!==undefined){if(d.greet!==undefined)S.greet=d.greet;else if(d.bless!==undefined)S.bless=+d.bless;else if(d.skill)S.skill=d.skill;else if(d.other)S.other=d.other;else S.wishTpl=+d.wt;b.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));updPaper();save();return}
   if(d.paper){S.paper=d.paper;render();return}
   if(d.quiz){S.quiz=+d.quiz;if(S.quiz===1)ding(1);render();return}
   if(d.feel){S.feel=d.feel;render();return}
@@ -419,10 +422,10 @@ document.addEventListener('click',e=>{
   const a=d.act;
   if(a==='newkid'){const n=$('nm').value.trim();if(!n){toast('請先寫上名字');return}if(!D.kids.includes(n))D.kids.push(n);openKid(n)}
   if(a==='home'){S=null;D.cur='';render()}
-  if(a==='next'){if(S.step===1&&!S.did.trim()&&!S.gift.trim()){toast('先把信寫一寫喔');return}S.step++;render()}
+  if(a==='next'){if(S.step===1&&!S.skill&&!S.wishX.trim()){toast('先把信寫一寫喔');return}S.step++;render()}
   if(a==='back'){S.step--;render()}
   if(a==='labels'){labels=!labels;const y=scrollY;render();scrollTo(0,y)}
-  if(a==='readletter'){speak(['親愛的聖誕老公公',S.greet,S.did,S.gift,S.more,...(BLESS[S.bless]||[]),S.name+'上',dateOf(S)].filter(Boolean).join('。'))}
+  if(a==='readletter'){speak(['親愛的聖誕老公公',S.greet,skOf(S),S.didX,wishOf(S),S.other!=='none'?S.other:'',...(BLESS[S.bless]||[]),S.name+'上',dateOf(S)].filter(Boolean).join('。'))}
   if(a==='savekids'){D.kids=$('t-kids').value.split(/[,，、\s]+/).map(s=>s.trim()).filter(Boolean);save();render()}
   if(a==='release'){Object.values(D.L).forEach(L=>{if(L.read)L.released=true});if(S&&S.read)S.released=true;ding(2);toast('信箱有信了！');save();render()}
   if(a==='showmine'){$('mine').innerHTML=letterHTML(S,true)}

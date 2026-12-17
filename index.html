@@ -3545,7 +3545,7 @@ function offerCard(o){const m=me(),p=plotOf(o.isl,o.i),b=p&&p.b,buyer=o.by===m;i
   else if(buyer&&o.turn==='by'){const lo=o.price+5,hi=Math.min(o.ct,o.esc+coins());act=`<div class="igrow"><button class="btn igg" data-igm="ok:${o.id}" ${coins()<o.ct-o.esc?'disabled':''}>接受 🪙 ${o.ct}</button><button class="btn" data-igm="quit:${o.id}">不買了</button></div>${lo<=hi&&lo<o.ct?`<div class="iggrp"><b>再出價：<span id="igcv${o.id}">${lo}</span> 幣</b><input type="range" id="igcr${o.id}" min="${lo}" max="${hi}" step="5" value="${lo}" data-igcv="${o.id}"><div class="igrow"><button class="btn" data-igm="raise:${o.id}">送出出價（第 ${o.round+1} / 3 回）</button></div></div>`:''}`}
   else act=`<p class="sub">⏳ 等 ${esc(buyer?o.to:o.by)} 回覆…（兩天沒回會自動取消，保管的學習幣會退回）</p>${buyer?`<div class="igrow"><button class="btn" data-igm="quit:${o.id}">取消收購</button></div>`:''}`}
  else act=`<p class="sub">${o.st==='done'?`✅ 成交：🪙 ${o.deal}`:o.st==='exp'?'⌛ 太久沒回覆，已自動取消':'這封信已結束'}${buyer&&o.st!=='done'?'，保管的學習幣已退回':''}</p>${buyer&&o.st==='no'&&!block(isl(o.isl)||{plots:[]},o.i,'bat')?`<div class="igrow"><button class="btn igo" data-igm="fight:${o.id}">⚔️ 改用對戰爭奪</button></div>`:''}`;
- return `<div class="igmc">${icon(b)}<div><b>${buyer?`🤝 我想買 ${esc(o.to)} 的${esc(bname(b))}`:`🤝 ${esc(o.by)} 想買你的${esc(bname(b))}`}</b><p class="sub">公道價 🪙 ${o.val}</p>${o.msgs.map(x=>say(o,x)).join('')}${act}</div></div>`}
+ return `<div class="igmc">${icon(b)}<div><b>${buyer?`🤝 我想買 ${esc(o.to)} 的${esc(bname(b))}`:`🤝 ${esc(o.by)} 想買你的${esc(bname(b))}`}</b><p class="sub">公道價 🪙 ${o.val}</p>${o.letter?letterView(o.letter)+o.msgs.slice(1).map(x=>say(o,x)).join(''):o.msgs.map(x=>say(o,x)).join('')}${act}</div></div>`}
 function batCard(t){const m=me(),p=plotOf(t.isl,t.i),b=p&&p.b,att=t.a===m,opp=att?t.d:t.a;let act='';
  if(t.st==='wait')act=att?`<p class="sub">⏳ 等 ${esc(opp)} 接受挑戰…（老師的對戰時間結束還沒開始，押金會退回）</p><div class="igrow"><button class="btn" data-igbt="cancel:${t.id}">取消挑戰</button></div>`:`<p>押金 🪙 ${t.stake}・你的守城加分 +${t.def}</p><p class="sub">兩人要同時在線上：按「接受」後，等 ${esc(opp)} 按「準備好了」就會開始。</p><div class="igrow"><button class="btn igo" data-igbt="ready:${t.id}" ${winOpen()?'':'disabled'}>⚔️ 接受挑戰</button><button class="btn" data-igbt="decline:${t.id}">婉拒</button></div>`;
  else if(t.st==='acc')act=att?`<p><b>${esc(opp)} 接受挑戰了！</b>準備好就按下去，6 秒後開始。</p><div class="igrow"><button class="btn igo big" data-igbt="ready:${t.id}" ${winOpen()?'':'disabled'}>我準備好了！</button><button class="btn" data-igbt="cancel:${t.id}">取消</button></div>`:`<p class="sub">⏳ 等 ${esc(opp)} 按「準備好了」…請不要離開這個畫面。</p>`;
@@ -3565,11 +3565,54 @@ let NG=null;
 const ov=()=>{let o=document.getElementById('igov');if(!o){o=document.createElement('div');o.id='igov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.innerHTML='<div class="igbox" id="igbox"></div>';document.body.appendChild(o)}return o};
 const modal=h=>{ov().classList.add('on');document.getElementById('igbox').innerHTML=h};
 const closeM=()=>{const o=document.getElementById('igov');if(o)o.classList.remove('on');NG=null};
-function nego(){const I=isl(X.sel.n),p=I.plots[X.sel.i],b=p.b,v=val(b);NG={n:I.n,i:X.sel.i,v,lo:r5(v*.8),hi:Math.min(r5(v*2),coins()),price:Math.min(v,Math.min(r5(v*2),coins())),m:0};
- modal(`<h3>🤝 寫信給 ${esc(p.ow)}</h3><div class="igmc">${icon(b)}<div><b>${esc(bname(b))}</b><p class="sub">公道價 🪙 ${v}・每天收成 🪙 ${inc(b)}</p></div></div>
- <div class="iggrp"><b>開場白</b><select id="igphr">${PHRASE.map((t,k)=>`<option value="${k}">${esc(t.replace('{b}',bname(b)))}</option>`).join('')}</select></div>
- <div class="iggrp"><b>出價：<span id="igngv">${NG.price}</span> 幣</b>（公道價的 80%～200%）<input type="range" id="igngr" min="${NG.lo}" max="${NG.hi}" step="5" value="${NG.price}"></div>
- <p class="sub">出價的學習幣會先保管，沒成交就退回。${esc(p.ow)} 下次上線就會看到你的信。</p><div class="igrow"><button class="btn igg big" data-ig="ngSend">寄出</button><button class="btn" data-ig="closeM">先不要</button></div>`)}
+/* ---------- 書信：照課本範本「稱呼→招呼→內容→祝福語→署名→日期」，加上信封（直式/橫式）；全部用點選 ---------- */
+const ROADS=[['花園路','101'],['彩虹街','102'],['海風路','103'],['燈塔路','104'],['椰子街','105'],['貝殼路','106'],['星星街','107'],['森林路','108']];
+const hsh=s=>[...String(s)].reduce((h,c)=>(h*31+c.codePointAt(0))>>>0,7);
+const addrOf=n=>{const h=hsh(n),r=ROADS[h%ROADS.length];return {zip:r[1],addr:`松山智慧學習島${r[0]}${1+(Math.floor(h/8)%60)}號`}};
+const LP={
+ s:{n:'稱呼',o:t=>[`${t}同學：`,`親愛的${t}：`,`${t}：`]},
+ g:{n:'招呼',o:()=>['你好！','最近好嗎？','好久不見，你好嗎？']},
+ c1:{n:'內容（說明原因）',o:(t,b)=>[`我很喜歡你的${b}，`,`你的${b}蓋得好漂亮，`,`我一直很想要一間像你這樣的${b}，`]},
+ c3:{n:'內容（請對方回覆）',o:()=>['不知道你願不願意賣給我？','請你考慮看看，好嗎？','如果你願意，請回信告訴我。']},
+ z:{n:'祝福語',o:()=>[['祝','天天快樂'],['祝你','學業進步'],['敬祝','平安健康']]},
+ nm:{n:'署名（自己的名字）',o:(t,b,m)=>[`${m} 敬上`,`${m} 上`,`你的同學 ${m} 敬上`]},
+ d:{n:'日期',o:()=>{const x=new Date();return [`${x.getMonth()+1}月${x.getDate()}日`,`${x.getFullYear()-1911}年${x.getMonth()+1}月${x.getDate()}日`]}}
+};
+const LORD=['s','g','c1','c3','z','nm','d'];
+const SLOT={tn:['收件人姓名','to','n'],tz:['收件人郵遞區號','to','zip'],ta:['收件人地址','to','addr'],fn:['寄件人姓名','fr','n'],fz:['寄件人郵遞區號','fr','zip'],fa:['寄件人地址','fr','addr']};
+function ltText(N){const L=N.L,o=k=>LP[k].o(N.to,N.bn,me()),z=L.z>=0?o('z')[L.z]:null;
+ return {s:L.s>=0?o('s')[L.s]:'',g:L.g>=0?o('g')[L.g]:'',b:(L.c1>=0?o('c1')[L.c1]:'')+`我願意用 ${N.price} 個學習幣跟你買，`+(L.c3>=0?o('c3')[L.c3]:''),z1:z?z[0]:'',z2:z?z[1]:'',n:L.nm>=0?o('nm')[L.nm]:'',d:L.d>=0?o('d')[L.d]:''}}
+function paper(t,live){const f=(v,ph,cls)=>`<p class="${cls}">${v?esc(v):`<span class="igph">（${ph}）</span>`}</p>`;
+ return `<div class="igpaper">${f(t.s,'1 稱呼','l0')}${f(t.g,'2 招呼','l2')}<p class="l2">${live?`<span id="igLB">${esc(t.b)}</span>`:esc(t.b)}</p>${f(t.z1,'4 祝福語','l2')}${t.z2?f(t.z2,'','l0'):''}${f(t.n,'5 署名','lr')}${f(t.d,'6 日期','lr')}</div>`}
+function envHTML(type,E,act,bad){const vt=t=>type==='v'?Array.from(String(t)).map(ch=>`<span class="igch">${esc(ch)}</span>`).join(''):esc(t);const sl=k=>{const v=E[k];const lab=SLOT[k][0];if(!act)return `<span class="igev ${k}"><span class="igvt">${vt(v||'')}</span></span>`;return `<button class="igslot ${k}${v?' on':''}${bad&&bad[k]?' bad':''}${NG&&NG.pick===k?' pk':''}" data-igs="${k}"><span class="igvt">${vt(v||lab)}</span></button>`};
+ const zip=k=>{const v=E[k]||'';if(act&&!v)return `<span class="igzw">${sl(k)}</span>`;return `<span class="igzw"><span class="igzip${bad&&bad[k]?' bad':''}">${[0,1,2].map(i=>`<b class="igzd">${esc(v[i]||'')}</b>`).join('')}</span>${act?`<button class="igzipb" data-igs="${k}" aria-label="改${SLOT[k][0]}">✎</button>`:''}</span>`};
+ if(type==='v')return `<div class="igenv v"><div class="igtop"><div class="igstamp">郵票</div>${zip('tz')}</div><div class="igbody"><div class="igcol igta">${sl('ta')}</div><div class="igcol igtn">${sl('tn')}<b class="igshou">收</b></div><div class="igcol igfa">${sl('fa')}</div><div class="igcol igfn">${sl('fn')}</div></div><div class="igbot">${zip('fz')}</div></div>`;
+ return `<div class="igenv h"><div class="igtop"><div class="igfrom">${zip('fz')}<div>${sl('fa')}</div><div>${sl('fn')}</div></div><div class="igstamp">郵票</div></div><div class="igto">${zip('tz')}<div>${sl('ta')}</div><div class="igtnh">${sl('tn')} <b>收</b></div></div></div>`}
+function nego(fake){let to,b,v,n,i;
+ if(fake){to='小海';b={t:'farm',o:{crop:3,fence:1}};v=val(b);n='';i=0}else{const I=isl(X.sel.n),p=I.plots[X.sel.i];b=p.b;v=val(b);to=p.ow;n=I.n;i=X.sel.i}
+ const pr=Math.min(v,Math.min(r5(v*2),coins())),A=addrOf(to),Me=addrOf(me()),cand={};
+ Object.keys(SLOT).forEach(k=>{const f=SLOT[k][2],a=f==='n'?[to,me()]:f==='zip'?[A.zip,Me.zip]:[A.addr,Me.addr];cand[k]=[...new Set(hsh(k+to)%2?a:a.slice().reverse())]});
+ NG={fake,n,i,v,b,bn:bname(b),to,lo:r5(v*.8),hi:Math.min(r5(v*2),coins()),price:pr,step:1,L:{s:-1,g:-1,c1:-1,c3:-1,z:-1,nm:-1,d:-1},env:'v',E:{},pick:null,bad:null,cand,
+  T:{n:to,zip:A.zip,addr:A.addr},F:{n:me(),zip:Me.zip,addr:Me.addr}};ngDraw()}
+function ngDraw(){const N=NG;if(!N)return;
+ if(N.step===1){const done=LORD.every(k=>N.L[k]>=0);
+  const part=(k,no)=>`<div class="iglp"><b><span class="ignum">${no}</span>${LP[k].n}</b><div class="igseg">${LP[k].o(N.to,N.bn,me()).map((x,j)=>`<button data-igl="${k}:${j}" class="${N.L[k]===j?'on':''}">${esc(Array.isArray(x)?x.join('　'):x)}</button>`).join('')}</div></div>`;
+  modal(`<h3>✉️ 寫信給 ${esc(N.to)}：想買${esc(N.bn)}</h3><p class="sub">照順序點選，把信寫完整。公道價 🪙 ${N.v}，出價的學習幣會先保管，沒成交就退回。</p>
+  <div class="igletw"><div>${part('s',1)}${part('g',2)}${part('c1',3)}<div class="iglp"><b><span class="ignum">3</span>內容（出價）：<span id="igngv">${N.price}</span> 個學習幣</b><input type="range" id="igngr" min="${N.lo}" max="${N.hi}" step="5" value="${N.price}"></div>${part('c3',3)}${part('z',4)}${part('nm',5)}${part('d',6)}</div>
+  <div>${paper(ltText(N),1)}</div></div>
+  <div class="igrow"><button class="btn igg big" data-ig="ngNext" ${done?'':'disabled'}>下一步：寫信封 ✉️</button><button class="btn" data-ig="closeM">先不要</button></div>${done?'':'<p class="sub">每一個部分都要選一個，信才完整喔！</p>'}`);return}
+ const all=Object.keys(SLOT).every(k=>N.E[k]),wrongN=N.bad?Object.keys(N.bad).length:0;
+ modal(`<h3>✉️ 寫信封</h3><div class="igrow" style="margin-top:0"><b>信封樣式：</b><div class="igseg"><button data-ige="v" class="${N.env==='v'?'on':''}">直式</button><button data-ige="h" class="${N.env==='h'?'on':''}">橫式</button></div></div>
+ <p class="sub">點信封上的空格，再從下面選正確的資料放進去。<b>收件人</b>是收信的人（${esc(N.to)}），<b>寄件人</b>是寫信的你。</p>
+ <div class="igenvw">${envHTML(N.env,N.E,1,N.bad)}</div>
+ ${N.pick?`<div class="iglp"><b>${SLOT[N.pick][0]}：選一個</b><div class="igseg">${N.cand[N.pick].map((x,j)=>`<button data-igc="${j}">${esc(x)}</button>`).join('')}</div></div>`:''}
+ <details class="igbook"><summary>📒 通訊錄</summary><p><b>${esc(N.to)}</b>：${esc(N.T.zip)} ${esc(N.T.addr)}</p><p><b>${esc(me())}（我）</b>：${esc(N.F.zip)} ${esc(N.F.addr)}</p></details>
+ ${wrongN?`<p class="igwhy">有 ${wrongN} 個地方放錯了（紅色框），再想想：收件人是 ${esc(N.to)}，寄件人是你自己。</p>`:''}
+ <div class="igrow"><button class="btn igg big" data-ig="ngSend" ${all?'':'disabled'}>📮 寄出</button><button class="btn" data-ig="ngBack">‹ 回去看信</button><button class="btn" data-ig="closeM">先不要</button></div>`)}
+function ngLetter(){const t=ltText(NG);return {s:t.s,g:t.g,b:t.b,z1:t.z1,z2:t.z2,n:t.n,d:t.d,e:NG.env,to:{n:NG.T.n,zip:NG.T.zip,addr:NG.T.addr},fr:{n:NG.F.n,zip:NG.F.zip,addr:NG.F.addr}}}
+function ngCheck(){const bad={};Object.keys(SLOT).forEach(k=>{const [,who,f]=SLOT[k],want=(who==='to'?NG.T:NG.F)[f];if(NG.E[k]!==want)bad[k]=1});return Object.keys(bad).length?bad:null}
+function letterView(L){const E={tn:L.to&&L.to.n,tz:L.to&&L.to.zip,ta:L.to&&L.to.addr,fn:L.fr&&L.fr.n,fz:L.fr&&L.fr.zip,fa:L.fr&&L.fr.addr};
+ return `<details class="iglet"><summary><span class="igmini ${L.e==='h'?'h':'v'}">${envHTML(L.e==='h'?'h':'v',E,0)}</span><span class="igopen">📩 打開信</span></summary>${paper({s:L.s,g:L.g,b:L.b,z1:L.z1,z2:L.z2,n:L.n,d:L.d},0)}</details>`}
 function challenge(n,i){const I=isl(n),p=I.plots[i],b=p.b,v=val(b),st=r5(v*.3);X.ch={n,i,v,st};
  modal(`<h3>⚔️ 向 ${esc(p.ow)} 下挑戰帖</h3><div class="igmc">${icon(b)}<div><b>爭奪：${esc(bname(b))}</b><p class="sub">公道價 🪙 ${v}</p></div></div>
  <dl class="igkv"><dt>押金</dt><dd>🪙 ${st}（輸了歸 ${esc(p.ow)}）</dd><dt>題目</dt><dd>${QN} 題、每題 15 秒，兩人同時作答</dd><dt>算分</dt><dd>答對 100 分＋剩下秒數 × 6</dd><dt>守城加分</dt><dd>${esc(p.ow)} +${defBonus(I.n===p.ow?I:{plots:[]})} 分</dd></dl>
@@ -3606,7 +3649,7 @@ function answer(j){const b=X.st.battles.find(x=>BT&&x.id===BT.id);if(!b)return;c
 
 /* ---------- events ---------- */
 function open(){if(V.view==='play'&&typeof G!=='undefined'&&G&&!G.done&&G.n&&typeof confirmLeave==='function'&&!confirmLeave())return;if(typeof animStop==='function')animStop();V.view='island';X.sig='';X.sel=null;X.draft=null;render();window.scrollTo(0,0);if(X.st)refresh()}
-document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-ig],[data-igw],[data-igt],[data-igv],[data-igp],[data-igb],[data-igbuild],[data-igo],[data-igm],[data-igbt],[data-igq],[data-igopen]');if(!t||t.disabled)return;
+document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-ig],[data-igl],[data-ige],[data-igs],[data-igc],[data-igw],[data-igt],[data-igv],[data-igp],[data-igb],[data-igbuild],[data-igo],[data-igm],[data-igbt],[data-igq],[data-igopen]');if(!t||t.disabled)return;
  if(!t.closest('.igw')&&!t.closest('#igov')&&!t.dataset.igopen)return;e.preventDefault();e.stopPropagation();const d=t.dataset;
  if(d.igopen){open();return}
  if(d.igw!=null){if(await op({k:'window',min:+d.igw},+d.igw?'⚔️ 對戰時間開放了！':'對戰時間結束了'))redraw(1);return}
@@ -3619,6 +3662,10 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
  if(d.igbuild){const o={};def(d.igbuild).g.forEach(g=>o[g.k]=0);X.draft={b:{t:d.igbuild,o},i:X.sel&&X.sel.i,old:null};redraw(1);return}
  if(d.igo){const [k,i]=d.igo.split(':');X.draft.b.o[k]=+i;document.getElementById('igpanel').innerHTML=draftPanel();return}
  if(d.igq!=null){answer(+d.igq);return}
+ if(d.igl){const [k,j]=d.igl.split(':');NG.L[k]=+j;ngDraw();return}
+ if(d.ige){NG.env=d.ige;ngDraw();return}
+ if(d.igs){NG.pick=d.igs;ngDraw();return}
+ if(d.igc!=null){const k=NG.pick;NG.E[k]=NG.cand[k][+d.igc];if(NG.bad)delete NG.bad[k];const nx=Object.keys(SLOT).find(x=>!NG.E[x]);NG.pick=nx||null;ngDraw();return}
  if(d.igm){const [k,id]=d.igm.split(':'),o=X.st.offers.find(x=>x.id===id);if(!o)return;
   if(k==='fight'){X.tab='me';challenge(o.isl,o.i);return}
   const pr=document.getElementById('igcr'+id);const act=k==='ok'?'ok':k==='no'?'no':k==='quit'?'quit':k==='ct'?'ct':'raise';
@@ -3643,11 +3690,16 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
   if(r){X.draft=null;if(D.old==null)X.sel=null;redraw(1)}return}
  if(a==='demolish'){const s=X.sel,p=isl(s.n).plots[s.i],r=r5(val(p.b)/2);if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='再按一次確定拆掉';return}if(await op({k:'demolish',i:s.i,refund:r},`拆掉了，退回 🪙 ${r}`)){X.sel=null;redraw(1)}return}
  if(a==='nego'){nego();return}
- if(a==='ngSend'){const p=plotOf(NG.n,NG.i),n=NG;closeM();if(await op({k:'offer',isl:n.n,i:n.i,price:n.price,val:n.v,m:n.m},`📬 信寄出了！等 ${p.ow} 回覆`)){X.tab='mail';redraw(1)}return}
+ if(a==='sbLetter'){nego(1);return}
+ if(a==='ngNext'){NG.step=2;ngDraw();return}
+ if(a==='ngBack'){NG.step=1;NG.pick=null;ngDraw();return}
+ if(a==='ngSend'){const bad=ngCheck();if(bad){NG.bad=bad;NG.pick=null;ngDraw();return}const n=NG,Lt=ngLetter();
+  if(n.fake){modal(`<h3>📮 信寄出了！（試寫）</h3><p class="sub">同學收到的信會長這樣：</p>${letterView(Lt).replace('<details class="iglet">','<details class="iglet" open>')}<div class="igrow"><button class="btn big" data-ig="closeM">好</button></div>`);NG=null;return}
+  closeM();if(await op({k:'offer',isl:n.n,i:n.i,price:n.price,val:n.v,m:0,letter:Lt},`📮 信寄出了！等 ${n.to} 回信`)){X.tab='mail';redraw(1)}return}
  if(a==='battle'){challenge(X.sel.n,X.sel.i);return}
  if(a==='chSend'){const c=X.ch;closeM();if(await op({k:'challenge',isl:c.n,i:c.i,stake:c.st,val:c.v},'⚔️ 挑戰帖送出了！')){X.tab='mail';redraw(1)}return}
 },true);
-document.addEventListener('input',e=>{const t=e.target;if(t.id==='igngr'&&NG){NG.price=+t.value;document.getElementById('igngv').textContent=t.value}if(t.id==='igphr'&&NG)NG.m=+t.value;if(t.dataset&&t.dataset.igcv){const s=document.getElementById('igcv'+t.dataset.igcv);if(s)s.textContent=t.value}});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='igngr'&&NG){NG.price=+t.value;document.getElementById('igngv').textContent=t.value;const lb=document.getElementById('igLB');if(lb)lb.textContent=ltText(NG).b}if(t.id==='igphr'&&NG)NG.m=+t.value;if(t.dataset&&t.dataset.igcv){const s=document.getElementById('igcv'+t.dataset.igcv);if(s)s.textContent=t.value}});
 document.addEventListener('change',e=>{if(e.target.id==='igphr'&&NG)NG.m=+e.target.value});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('g.igp')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 /* 自動更新：對戰中每 2 秒、等對方時每 4 秒、平常每 15 秒 */
@@ -3705,6 +3757,38 @@ const css=document.createElement('style');css.textContent=`
 .igvs{display:grid;gap:6px;margin:8px 0}.igvs div{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.5em;gap:8px;align-items:center;font-weight:700}
 .igvb{height:16px;background:#cfe3ee;border-radius:9px;overflow:hidden}.igvb i{display:block;height:100%;border-radius:9px;transition:width .4s}.igvs em{font-style:normal;text-align:right}
 .igwin{background:#fff1ea;border:2px solid #f0703c;border-radius:14px;padding:8px 12px;font-weight:700;margin:6px 0}.igtl{margin:6px 0 0;padding-left:20px}
+.igletw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}@media(max-width:700px){.igletw{grid-template-columns:1fr}}
+.iglp{margin-top:8px}.iglp>b{display:block;margin-bottom:4px}.ignum{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#f0703c;color:#fff;font-size:14px;margin-right:6px}
+.igpaper{background:repeating-linear-gradient(#fffdf5 0 37px,#cfe3ee 37px 38px);border:2px solid #e8dcc0;border-radius:12px;padding:10px 16px;font:20px/38px "LXGW WenKai TC","Noto Sans TC",serif;color:#14303f;min-height:280px}
+.igpaper p{margin:0}.igpaper .l2{text-indent:2em}.igpaper .lr{text-align:right}.igph{color:#b8a98a;font-size:16px}
+.igbox:has(.igletw),.igbox:has(.igenvw){width:min(900px,100%)}
+.igenvw{display:flex;justify-content:center;margin:8px 0}
+.igenv{position:relative;box-sizing:border-box;background:#fff;border:2px solid #d6c7a1;border-radius:8px;box-shadow:0 3px 0 #e8dcc0;color:#14303f;font-family:"LXGW WenKai TC","Noto Sans TC",serif;padding:12px;display:flex;flex-direction:column;gap:8px;text-align:left}
+.igenv.v{width:300px;max-width:92vw;min-height:520px}.igenv.h{width:560px;max-width:94vw;min-height:300px}
+.igtop{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.igstamp{flex:none;width:56px;height:66px;box-sizing:border-box;border:2px dashed #d8463b;color:#d8463b;font-size:13px;display:grid;place-items:center;border-radius:4px}
+.igzw{display:inline-flex;align-items:center;gap:4px;flex:none}
+.igzip{display:inline-flex;gap:3px}.igzip.bad .igzd{background:#fde6e4}
+.igenv .igzd{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:26px;height:30px;padding:0;margin:0;border:2px solid #d8463b;border-radius:0;background:#fff;font-style:normal;font-weight:700;font-size:18px;line-height:1;color:#14303f}
+.igzipb{border:0;background:#fff1ea;border-radius:8px;min-height:32px;min-width:32px;cursor:pointer;font-size:15px}
+.igenv.v .igbody{flex:1;display:flex;flex-direction:row-reverse;gap:6px;min-height:340px}
+.igenv.v .igcol{display:flex;flex-direction:column;align-items:center}
+.igenv.v .igta{justify-content:flex-start;font-size:16px}.igenv.v .igtn{flex:1;justify-content:center;font-size:26px;font-weight:700;gap:8px}
+.igenv.v .igfa,.igenv.v .igfn{justify-content:flex-end;font-size:14px}
+.igenv.v .igvt{display:inline-flex;flex-direction:column;align-items:center;line-height:1.12}.igenv.v .igch{display:block}
+.igenv.v .igslot{min-height:0;min-width:40px;padding:8px 5px;line-height:1.15}
+.igenv.v .igbot{display:flex;justify-content:flex-start}
+.igenv.h .igfrom{display:grid;gap:4px;font-size:15px;justify-items:start}
+.igenv.h .igto{display:grid;gap:6px;font-size:19px;justify-items:start;margin:auto 0 auto 16%;max-width:84%;overflow-wrap:anywhere}.igtnh{font-size:26px;font-weight:700}
+.igmini{display:block;flex:none;overflow:hidden;border-radius:6px}.igmini.v{width:165px;height:287px}.igmini.h{width:280px;height:151px}
+.igmini .igenv{transform-origin:top left;max-width:none;pointer-events:none}.igmini .igenv.v{transform:scale(.55);height:520px}.igmini .igenv.h{transform:scale(.5);height:300px}
+.igslot{border:2px dashed #2f8fc9;background:#eef6fb;color:#14303f;border-radius:10px;padding:4px 8px;font:inherit;font-size:15px;cursor:pointer;min-height:40px}
+.igslot.on{border-style:solid;background:#fff;font-size:17px}.igslot.bad{border-color:#d8463b;background:#fde6e4}.igslot.pk{outline:3px solid #f0703c}
+.igenv .igtn .igslot,.igtnh .igslot{font-size:22px;font-weight:700}
+.igshou{display:block;margin-top:8px;font-size:26px}
+.iglet{margin:6px 0}.iglet summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;gap:10px;align-items:center}.iglet summary::-webkit-details-marker{display:none}
+.iglet[open] .igmini{display:none}.iglet[open] .igopen{display:none}.igopen{font-weight:700;color:#2f8fc9}
+.igbook{margin-top:8px}.igbook summary{cursor:pointer;min-height:40px;display:flex;align-items:center}
 .igrules{max-width:1240px;margin:16px auto 0}.igrules h3{margin:0 0 8px}
 .igrg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
 .igrg>div{background:#fff8e6;color:#14303f;border-radius:18px;padding:12px 14px}.igrg p{margin:6px 0 0;font-size:16px}
@@ -3728,7 +3812,7 @@ async function sbOp(o,okMsg){const I=X.st.isl[0],cost=Math.max(0,Math.floor(+o.c
  else if(o.k==='bridge'){I.br={t:'bridge',o:Object.assign({},o.b.o)};I.adj-=cost}
  else{toast('試玩島只能蓋建設，協商和對戰請和學生一起玩');return null}
  if(!ok){toast('這一步不能做');return null}sbPut(I);if(okMsg)toast(okMsg);X.sig='';return 'ok'}
-function sandView(){const I=X.st.isl[0];return `<section class="band igw"><div class="ighead"><div class="igttl"><button class="btn" data-ig="sbOff">‹ 回老師頁</button><h2>🧪 老師試蓋島</h2></div><div class="igstats"><span class="igpill">全部等級解鎖</span><span class="igpill">🪙 ${coins()}</span><button class="btn" data-ig="sbReset">清空重來</button></div></div><p class="igwin" style="background:#eef6fb;border-color:#2f8fc9">這是老師的練習島，只存在這台電腦，學生看不到，也不會寫進試算表。</p><div class="iggame"><div class="igstage">${islandSVG(I,true)}</div><aside class="igpanel" id="igpanel">${panel(I)}</aside></div></section>${rules()}`}
+function sandView(){const I=X.st.isl[0];return `<section class="band igw"><div class="ighead"><div class="igttl"><button class="btn" data-ig="sbOff">‹ 回老師頁</button><h2>🧪 老師試蓋島</h2></div><div class="igstats"><button class="btn igg" data-ig="sbLetter">✉️ 試寫一封收購信</button><span class="igpill">全部等級解鎖</span><span class="igpill">🪙 ${coins()}</span><button class="btn" data-ig="sbReset">清空重來</button></div></div><p class="igwin" style="background:#eef6fb;border-color:#2f8fc9">這是老師的練習島，只存在這台電腦，學生看不到，也不會寫進試算表。</p><div class="iggame"><div class="igstage">${islandSVG(I,true)}</div><aside class="igpanel" id="igpanel">${panel(I)}</aside></div></section>${rules()}`}
 function tHead(){return `<div class="ighead"><div class="igttl"><button class="btn" data-ig="home">‹ 回首頁</button><h2>🏝️ 松山智慧學習島・老師</h2></div></div>`}
 window.IGM={view:islandGame,open};
 })();

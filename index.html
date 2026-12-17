@@ -3300,7 +3300,7 @@ function regionSVG(k){const R=REG[k],lk=LOCK&&LOCK[k],gs=SUBS[k].filter(([g])=>!
     <circle cx="${x}" cy="${y}" r="54" fill="${on?R.c:'#e6e6e0'}" stroke="#fffdf7" stroke-width="9"/><text x="${x}" y="${y+16}" text-anchor="middle" font-size="${STOPI[g]?44:46}" fill="#fff">${STOPI[g]||n.slice(0,1)}</text>
     <rect x="${x-82}" y="${y+62}" width="164" height="62" rx="18" fill="#fffdf7" stroke="${on?R.c:'#d5d5cc'}" stroke-width="4"/><text x="${x}" y="${y+93}" text-anchor="middle" font-size="27" fill="#2b3628">${n}</text><text x="${x}" y="${y+116}" text-anchor="middle" font-size="19" fill="#56664f">${on?c+(k==='strategy'?' 課':' 個單元'):'還沒有單元'}</text></g>`}).join('')}
   <g transform="translate(${pts[0][0]-(PT?110:120)} ${pts[0][1]+(PT?110:60)})"><text x="0" y="-12" text-anchor="middle" font-size="34">🚶</text></g></svg>`}
-function gardenLine(){const f=GALL?GALL.f:0;return `<p class="mgline"><span>🌸 完成挑戰得到水滴，一起把小島種滿花！${f?`全班已經開了 <b>${f}</b> 朵花。`:''}</span><button class="btn" data-gd="view">🌷 我的花園</button> <button class="btn" data-igopen="1">🏝️ 島主大作戰</button></p>`}
+function gardenLine(){const f=GALL?GALL.f:0;return `<p class="mgline"><span>🌸 完成挑戰得到水滴，一起把小島種滿花！${f?`全班已經開了 <b>${f}</b> 朵花。`:''}</span><button class="btn" data-gd="view">🌷 我的花園</button> <button class="btn" data-igopen="1">🏝️ 我的小島</button></p>`}
 function gardenStory(){const t=GALL||{f:0,d:0},cap=ISPOTS.length,pct=Math.min(100,Math.round(t.f/cap*100));gAllLoad();
   return `<div class="gstory"><h3>🌷 怎麼種花？</h3><ol class="gsteps"><li><span>🌱</span><b>選一顆種子</b><small>向日葵、鬱金香、玫瑰、百合、繡球花……8 種花，挑一個你喜歡的。</small></li>
   <li><span>🎯</span><b>完成學習挑戰</b><small>每玩完一個遊戲，就得到一滴水 💧。</small></li>
@@ -3476,10 +3476,10 @@ const icon=(b,cls)=>`<svg viewBox="0 0 100 100" class="${cls||'igic'}" role="img
 
 /* ---------- views ---------- */
 function head(){const L=lv(),nx=LV[L],cur=LV[L-1][0],f=flowers(),pc=nx?Math.round((f-cur)/(nx[0]-cur)*100):100;
- return `<div class="ighead"><div class="igttl"><button class="btn" data-ig="home">‹ 回首頁</button><h2>🏝️ 島主大作戰</h2></div>
+ return `<div class="ighead"><div class="igttl"><button class="btn" data-ig="home">‹ 回首頁</button><h2>🏝️ 松山智慧學習島</h2></div>
  <div class="igstats"><div class="iglv"><b>Lv${L} ${LV[L-1][1]}</b> 🌸 ${f}${nx?` / ${nx[0]} 朵花`:' 朵花'}<div class="igbar"><i style="width:${pc}%"></i></div></div><span class="igpill">💧 ${drops()} 滴水</span>${L>=OPEN_LV?`<span class="igpill">🪙 ${coins()}</span><span class="igpill">🏳️ 領土 ${mine().length}</span>`:''}<button class="btn" data-ig="garden">🌷 我的花園</button></div></div>${winOpen()?`<p class="igwin">⚔️ 老師開放對戰中，到 ${hm(X.st.cfg.bu)} 結束</p>`:''}`}
 function islandGame(){
- if(!window.XD||!XD.api)return `<section class="band igw"><p class="sub">島主大作戰只在學生網站上開放。</p></section>`;
+ if(!window.XD||!XD.api)return `<section class="band igw"><p class="sub">建島只在學生網站上開放。</p></section>`;
  if(isT())return teacherView();
  if(!XD.me||XD.me.teacher)return `<section class="band igw"><p class="sub">請先登入。</p></section>`;
  if(!GD||GDK!==gCurKey()||GBK!==gCurKey()){gLoad().then(()=>{if(V.view==='island')redraw(1)});return `<section class="band igw"><p class="sub">小島載入中…</p></section>`}
@@ -3552,7 +3552,7 @@ function batCard(t){const m=me(),p=plotOf(t.isl,t.i),b=p&&p.b,att=t.a===m,opp=at
  else if(t.st==='done'){const w=(t.win==='a')===att;act=`<p>${w?'🏆 你贏了！':'差一點！'}　${esc(t.a)} ${t.sa}：${t.sd} ${esc(t.d)}${t.def?`（含守城 +${t.def}）`:''}</p>`}
  else act=`<p class="sub">${t.st==='exp'?'⌛ 對戰時間結束了，沒有開始，已取消':'已取消'}${att?'，押金已退回':''}</p>`;
  return `<div class="igmc">${b?icon(b):''}<div><b>⚔️ ${att?`我向 ${esc(opp)} 挑戰`:`${esc(opp)} 向你挑戰`}：爭奪${b?esc(bname(b)):'建設'}</b><p class="sub">公道價 🪙 ${t.val}・押金 🪙 ${t.stake}</p>${act}</div></div>`}
-function rules(){return `<section class="band igrules"><h3>📜 島主大作戰規則</h3><div class="igrg">
+function rules(){return `<section class="band igrules"><h3>📜 建島規則</h3><div class="igrg">
  <div><b>🌸 等級和 🪙 學習幣</b><p>等級看花園開了幾朵花：每開滿 30 朵花升一級，Lv${OPEN_LV}（${LV[OPEN_LV-1][0]} 朵花）才能開始蓋島。完成學習挑戰得到的每 1 滴水 💧 會存成 🪙10 學習幣（水滴還是可以澆花），拿來蓋建設、出價和對戰押金。</p></div>
  <div><b>🏗️ 等級解鎖</b><p>${LV.map(([p,n],i)=>{const u=ORDER.filter(t=>B[t].lv===i+1).map(t=>B[t].n);if(BR.lv===i+1)u.push('橋');return `Lv${i+1} ${n}（${p} 朵花）${i===0?'：只有花園':u.length?'：'+u.join('、'):''}`}).join('<br>')}</p></div>
  <div><b>🤝 協商收購</b><p>自己 12 塊地蓋滿、有橋，才能收購。出價只能是公道價的 80%～200%，開場白用系統的禮貌句子；出價的學習幣先保管。對方可以接受、還價或婉拒，最多來回 3 次，兩天沒回自動取消並退錢。</p></div>
@@ -3711,7 +3711,7 @@ function teacherView(){if(!X.st){if(!X.err)refresh();return `<section class="ban
  const ctl=winOpen()?`<p class="igwin">⚔️ 對戰時間開放中，到 ${hm(X.st.cfg.bu)} 結束。</p><div class="igrow"><button class="btn igo" data-igw="20">改成 20 分鐘後結束</button><button class="btn" data-igw="0">結束對戰時間</button></div>`:`<p>現在<b>沒有開放對戰</b>。學生只能蓋島和寫信協商，不能挑戰。</p><div class="igrow">${[20,40,60].map(m=>`<button class="btn igo" data-igw="${m}">開放 ${m} 分鐘</button>`).join('')}</div>`;
  return `<section class="band igw">${tHead()}<div class="iggame"><div><div class="igpanel"><h3>⚔️ 對戰時間</h3>${ctl}<p class="sub">只有開放時間內，學生才能下挑戰帖、接受和開始對戰。時間到了還沒開始的挑戰會自動取消、退回押金；正在進行的對戰會打完。</p>${bs.length?`<h3 style="margin-top:12px">今天的對戰</h3><ul class="igtl">${bs.map(b=>`<li>${esc(b.a)} → ${esc(b.d)}：${b.st==='done'?`${b.sa}：${b.sd}，${b.win==='a'?esc(b.a)+' 贏':esc(b.d)+' 守住'}`:b.st==='live'?'對戰中':b.st==='wait'?'等對方接受':b.st==='acc'?'等挑戰方準備':'已取消'}</li>`).join('')}</ul>`:''}</div></div>
  <div class="igpanel"><h3>全班的小島（${O.length} 座）</h3>${O.length?`<div class="igchips">${O.map(o=>`<button class="igchip${o.n===X.visit?' on':''}" data-igv="${esc(o.n)}"><span class="igdot" style="background:${colOf(o.n)}"></span>${esc(o.n)}・Lv${o.lv||1}</button>`).join('')}</div>${I?islandSVG(I,false):''}`:'<p class="sub">還沒有學生開島（要開滿 30 朵花）。</p>'}</div></div></section>${rules()}`}
-function tHead(){return `<div class="ighead"><div class="igttl"><button class="btn" data-ig="home">‹ 回首頁</button><h2>🏝️ 島主大作戰・老師</h2></div></div>`}
+function tHead(){return `<div class="ighead"><div class="igttl"><button class="btn" data-ig="home">‹ 回首頁</button><h2>🏝️ 松山智慧學習島・老師</h2></div></div>`}
 window.IGM={view:islandGame,open};
 })();
 

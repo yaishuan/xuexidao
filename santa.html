@@ -251,7 +251,7 @@ function render(){
   head();
   const a=$('app');
   if(!S) a.innerHTML=startView();
-  else a.innerHTML=[null,writeView,checkView,envView,sendView,replyView][S.step]();
+  else{try{a.innerHTML=[null,writeView,checkView,envView,sendView,replyView][S.step]()}catch(err){console.error(err);const n=S.name;D.L[n]=Object.assign(blank(n),{paper:S.paper||'v'});S=D.L[n];a.innerHTML=writeView()}}
   a.insertAdjacentHTML('beforeend',teacherView());
   if(S&&S.step==4&&S.sentAt) runTrack();
   window.scrollTo({top:0});
@@ -451,7 +451,7 @@ const snowR=new ResizeObserver(rs);snowR.observe(document.body);
 (function fall(){cx.clearRect(0,0,cv.width,cv.height);cx.fillStyle='rgba(200,215,230,.7)';fl.forEach(p=>{p.y+=p.s;p.x+=Math.sin(p.y/40)*.3;if(p.y>cv.height){p.y=-5;p.x=Math.random()*cv.width}cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill()});requestAnimationFrame(fall)})();
 
 /* ---------- boot ---------- */
-function start(h){load();if(h&&h.D)D=h.D;S=D.cur?D.L[D.cur]||null:null;render()}
+function start(h){load();if(h&&h.D)D=Object.assign(D,h.D);S=D.cur?Object.assign(blank(D.cur),D.L[D.cur]||{}):null;render()}
 window.claude?.hot?.snapshot?.(()=>({D:(save(),D)}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }

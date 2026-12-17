@@ -183,7 +183,8 @@ const OTHER=['我也希望媽媽工作不要太累。','我也希望爺爺奶奶
 const BLESS=[['祝','聖誕快樂'],['祝','心想事成'],['祝您','身體健康'],['敬祝','平安快樂']];
 const ROADS=[['花園路','101'],['彩虹街','102'],['海風路','103'],['燈塔路','104'],['椰子街','105'],['貝殼路','106'],['星星街','107'],['森林路','108']];
 const hsh=s=>[...String(s)].reduce((h,c)=>(h*31+c.codePointAt(0))>>>0,7);
-const addrOf=n=>{const h=hsh(n),r=ROADS[h%ROADS.length];return {zip:r[1],addr:`松山智慧學習島${r[0]}${1+(Math.floor(h/8)%60)}號`}};
+const addrOf=n=>{const L=[...D.kids];if(!L.includes(n))L.push(n);const used=new Set();let res;for(const k of L){const h=hsh(k);let r=h%8;if(used.size<8)while(used.has(r))r=(r+1)%8;used.add(r);if(k===n)res={zip:ROADS[r][1],addr:`松山智慧學習島${ROADS[r][0]}${1+(Math.floor(h/8)%60)}號`}}return res};
+const mix=(arr,seed)=>arr.map((x,i)=>[hsh(seed+i),x,i]).sort((a,b)=>a[0]-b[0]);
 const ZH='〇一二三四五六七八九';
 const zhn=n=>n<=10?(n==10?'十':ZH[n]):n<20?'十'+ZH[n-10]:ZH[Math.floor(n/10)]+'十'+(n%10?ZH[n%10]:'');
 const today=()=>{const d=new Date();return zhn(d.getMonth()+1)+'月'+zhn(d.getDate())+'日'};
@@ -270,7 +271,7 @@ function writeView(){
   return `<h2>第一步：照書信格式寫信</h2><p class="sub">點選句子，再自己寫一句、寫上想要的禮物。旁邊的信紙會跟著變喔！</p>
   <div class="write"><div>
    <div class="part"><h3><span class="tag">稱呼</span>對收信人的稱呼</h3><p class="hint">稱呼要頂格寫，後面加冒號「：」。</p><div class="chips"><span class="chip on">親愛的聖誕老公公：</span></div></div>
-   <div class="part"><h3><span class="tag">問候的話</span>選一句問候的話 ${say('選一句問候的話。問候的話要空兩格。')}</h3><div class="chips">${GREET.map(t=>`<button class="chip ${S.greet===t?'on':''}" data-greet="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>
+   <div class="part"><h3><span class="tag">問候的話</span>選一句問候的話 ${say('選一句問候的話。問候的話要空兩格。')}</h3><div class="chips">${mix(GREET,S.name+'g').map(([,t])=>`<button class="chip ${S.greet===t?'on':''}" data-greet="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>
    <div class="part"><h3><span class="tag">書信內容①</span>這一年我做到的好行為 ${say('這一年，你在社會技巧課學會了什麼好行為？選一個你真的做到的，再自己寫一句。')}</h3>
      <p class="hint">選一個你在社會技巧課學會、而且真的做到的。</p>
      <div class="chips">${SK.map(x=>`<button class="chip ${S.skill===x.k?'on':''}" data-skill="${x.k}">${x.n}</button>`).join('')}</div>
@@ -283,7 +284,7 @@ function writeView(){
    <div class="part"><h3><span class="tag">書信內容③</span>要不要也為別人許一個願？ ${say('要不要也為家人或同學許一個願望？可以選一個，也可以選不用。')}</h3>
      <div class="chips">${OTHER.map(o=>`<button class="chip ${S.other===o?'on':''}" data-other="${esc(o)}">${esc(o)}</button>`).join('')}<button class="chip ${S.other==='none'?'on':''}" data-other="none">這次不用</button></div></div>
    <div class="part"><h3><span class="tag">祝福的話</span>選一句祝福的話 ${say('選一句祝福的話。祝，要空兩格；下一行的祝福話要頂格寫。')}</h3><p class="hint">「祝」空兩格；下一行的祝福話要頂格。</p>
-     <div class="chips">${BLESS.map((b,i)=>`<button class="chip ${S.bless===i?'on':''}" data-bless="${i}">${b[0]}…${b[1]}</button>`).join('')}</div></div>
+     <div class="chips">${mix(BLESS,S.name+'b').map(([,b,i])=>`<button class="chip ${S.bless===i?'on':''}" data-bless="${i}">${b[0]}…${b[1]}</button>`).join('')}</div></div>
    <div class="part"><h3><span class="tag">寫信人</span><span class="tag">寫信日期</span>寫在最後面</h3>
      <p class="hint">寫信人：${esc(S.name)} 上</p>
      <div class="row">寫信日期：<select id="f-mon" data-f="mon" aria-label="月"><option value="0">幾月</option>${Array.from({length:12},(_,i)=>`<option value="${i+1}" ${+S.mon===i+1?'selected':''}>${zhn(i+1)}月</option>`).join('')}</select>
@@ -308,16 +309,21 @@ function checkView(){
 }
 const ZB=z=>[...String(z)].map(c=>`<span class="zb">${c}</span>`).join('');
 const SLOTN={tz:'收信人郵遞區號',ta:'收信人地址',tn:'收信人姓名',fz:'寄信人郵遞區號',fa:'寄信人地址',fn:'寄信人'};
+function xCards(A){const W='這是寫在信紙上的話，不是寫在信封上的喔',ph=[['聖誕快樂',W],['親愛的聖誕老公公：',W],['祝 心想事成',W],['收信平安！',W]],h=hsh(S.name);
+ const os=D.kids.filter(o=>o!==S.name).sort((x,y)=>hsh(S.name+'|'+x)-hsh(S.name+'|'+y)),c=[];
+ if(os[0]){const B=addrOf(os[0]);c.push({t:B.addr,m:`這是${os[0]}的地址，不是你的喔`})}
+ const o2=os[1]||os[0];if(o2){const B=addrOf(o2);c.push(h%2||B.zip===A.zip?{t:o2+' 緘',m:`這是${o2}的名字，寄信人要寫你自己`}:{t:B.zip,z:1,m:`這是${o2}家的郵遞區號喔`})}
+ return [{t:ph[h%ph.length][0],m:W},...c].map((x,i)=>Object.assign({k:'x'+i},x))}
 function envCards(){const A=addrOf(S.name),c=[
  {k:'tz',t:'96930',z:1},{k:'ta',t:'芬蘭 北極圈 聖誕老人村 聖誕老人總郵局'},{k:'tn',t:'聖誕老公公 啟'},
  {k:'fz',t:A.zip,z:1},{k:'fa',t:A.addr},{k:'fn',t:S.name+' 緘'},
- {k:'x',t:'聖誕快樂'},{k:'x2',t:'親愛的聖誕老公公：'}];
+ ...xCards(A)];
  return c.map((x,i)=>[hsh(S.name+x.k)%97,x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
 function envView(){
   const e=S.env,cards=envCards(),v=S.envMode==='v';
   const sl=k=>{const c=cards.find(c=>c.k===k),z=c.z;return `<div class="slot s-${k} ${v&&!z?'vt':''} ${e[k]?'f':''} ${envPick&&envPick!=='stamp'&&!e[k]?'pick':''}" data-slot="${k}">${e[k]?(z?ZB(c.t):esc(c.t)):SLOTN[k]}</div>`};
   const done=['tz','ta','tn','fz','fa','fn','stamp'].every(k=>e[k]);
-  return `<h2>第三步：寫信封、貼郵票</h2><p class="sub">先點右邊的卡片，再點信封上的空格。小心，有兩張卡片不是寫在信封上的！${say('先點右邊的卡片，再點信封上的空格。小心，有兩張卡片不是寫在信封上的！')}</p>
+  return `<h2>第三步：寫信封、貼郵票</h2><p class="sub">先點右邊的卡片，再點信封上的空格。小心，有三張卡片不應該寫在你的信封上！${say('先點右邊的卡片，再點信封上的空格。小心，有三張卡片不應該寫在你的信封上！')}</p>
   <div class="row" style="margin-bottom:12px"><button class="${v?'big':'ghost'}" data-env="v" style="font-size:18px">直式信封</button><button class="${v?'ghost':'big'}" data-env="h" style="font-size:18px">橫式信封</button></div>
   <div class="envgrid"><div class="env ${v?'v':'h'}">${v?'<div class="redbox"></div>':''}
     <div class="slot s-stamp ${e.stamp?'f':''} ${envPick==='stamp'?'pick':''}" data-slot="stamp">${e.stamp?STAMPS[e.stamp-1]():'貼郵票處'}</div>
@@ -436,11 +442,11 @@ function placeCard(slot,el){
   if(!envPick){toast(slot==='stamp'?'先選一張郵票':'先點右邊的卡片');return}
   if(slot==='stamp'){if(envPick!=='stamp'){bad(el,'這裡要貼郵票喔');return}S.env.stamp=S._st;envPick=null;ding(0);render();return}
   if(envPick==='stamp'){bad(el,'郵票要貼在角落的郵票格');return}
-  if(envPick==='x'||envPick==='x2'){bad(el,'這是寫在信紙上的話，不是寫在信封上的喔');envPick=null;return}
+  if(envPick[0]==='x'){const c=envCards().find(c=>c.k===envPick);bad(el,c?c.m:'這張不是寫在信封上的喔');envPick=null;return}
   if(envPick!==slot){bad(el,'這裡要放「'+SLOTN[slot]+'」');return}
   S.env[slot]=1;envPick=null;ding(0);render();
 }
-function bad(el,t){el.classList.remove('bad');void el.offsetWidth;el.classList.add('bad');toast(t);if(envPick==='x'||envPick==='x2'||!envPick)setTimeout(render,700)}
+function bad(el,t){el.classList.remove('bad');void el.offsetWidth;el.classList.add('bad');toast(t);if(!envPick||envPick[0]==='x')setTimeout(render,700)}
 function drop(){const f=$('flyEnv');if(!f||f.classList.contains('go'))return;f.classList.add('go');ding(0);setTimeout(()=>{S.sentAt=Date.now();save();render()},1400)}
 document.addEventListener('keydown',e=>{if(e.target.id==='flyEnv'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();drop()}});
 

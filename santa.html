@@ -54,7 +54,9 @@ h2{font-size:clamp(26px,4vw,36px);line-height:1.1;margin:0 0 6px}
 .paper p{margin:0;position:relative}
 .paper .in{text-indent:2em}
 .paper .r{text-align:end}
-.paper.vt{writing-mode:vertical-rl;height:540px;min-height:0;overflow-x:auto;padding:48px 22px 22px;line-height:46px;background-image:repeating-linear-gradient(to left,#fffdf7 0 45px,#ecd9bd 45px 46px)}
+.write>div,.reply>div{overflow:hidden}
+.paper.vt .pm{display:none}
+.paper.vt{max-width:100%;writing-mode:vertical-rl;height:540px;min-height:0;overflow-x:auto;padding:48px 22px 22px;line-height:46px;background-image:repeating-linear-gradient(to left,#fffdf7 0 45px,#ecd9bd 45px 46px)}
 .paper.vt .lb{left:50%;top:-42px;transform:translateX(-50%);writing-mode:horizontal-tb;width:auto;white-space:nowrap;padding:1px 5px}
 .paper .lb{font-size:11px;width:40px;left:-46px}
 .zb{display:inline-block;width:1.35em;height:1.5em;line-height:1.5em;border:2px solid #c0392b;margin:0 1px;text-align:center;font-size:17px;color:#2a1d14;writing-mode:horizontal-tb}
@@ -246,14 +248,15 @@ function bonus(){return [[careOthers(),'加分：我也為別人許了一個願'
 /* ---------- render ---------- */
 function head(){
   $('who').textContent=S?`${S.name} 的信`:'';
-  $('steps').innerHTML=S?STEPS.map((t,i)=>`<b class="${S.step==i+1?'on':S.step>i+1?'ok':''}">${i+1} ${t}</b>`).join(''):'';
+  if(S)S.max=Math.max(S.max||1,S.step);
+  $('steps').innerHTML=S?STEPS.map((t,i)=>{const n=i+1,can=n!==S.step&&(n<=S.max||(n===5&&S.read))&&!(n<4&&S.sentAt);return `<b class="${S.step==n?'on':S.step>n?'ok':''}" ${can?`data-go="${n}" role="button" tabindex="0" style="cursor:pointer"`:''}>${n} ${t}</b>`}).join(''):'';
 }
 function render(){
   timers.forEach(clearTimeout);timers=[];
   head();
   const a=$('app');
   if(!S) a.innerHTML=startView();
-  else{try{a.innerHTML=[null,writeView,checkView,envView,sendView,replyView][S.step]()}catch(err){console.error(err);const n=S.name;D.L[n]=Object.assign(blank(n),{paper:S.paper||'v'});S=D.L[n];a.innerHTML=writeView()}}
+  else{try{a.innerHTML=[null,writeView,checkView,envView,sendView,replyView][S.step]()}catch(err){console.error(err);a.innerHTML=`<div class="wait"><h2>這一頁出了點問題</h2><p class="sub">請按上面的「1 寫信」回去看看，或重新整理頁面。（${esc(err&&err.message)}）</p></div>`}}
   a.insertAdjacentHTML('beforeend',teacherView());
   if(S&&S.step==4&&S.sentAt) runTrack();
   window.scrollTo({top:0});
@@ -355,29 +358,43 @@ function runTrack(){
   const fin=()=>{TRACK.forEach((s,j)=>$('tk'+j).className='tk done');mv(1);ding(2);S.read=true;save();
     $('afterSend').innerHTML=D.mode==='now'
      ?`<p style="font-size:22px"><b>聖誕老公公已經讀到你的信了！</b></p><p>他的回信送回來了，快去信箱看看。</p><button class="big" data-act="next">打開信箱</button>`
-     :`<p style="font-size:22px"><b>聖誕老公公已經讀到你的信了！</b></p><p>北極很遠，回信要坐雪橇慢慢送回來。<br>等老師說「信箱有信了」，再來打開信箱喔！</p>`};
+     :`<p style="font-size:22px"><b>聖誕老公公已經讀到你的信了！</b></p><p>北極很遠，回信要坐雪橇慢慢送回來。<br>等老師說「信箱有信了」，再來打開信箱喔！</p><p class="sub" style="font-size:15px">（老師：到頁面最下方「老師設定」按「信箱有信了」，或把回信方式改成「馬上回信」。）</p>`;
+    try{$('afterSend').scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}};
   if(t<=elapsed) fin(); else timers.push(setTimeout(fin,(t-elapsed)*1000));
 }
+const PF={
+ '邱宇翔':{p:'聖誕老公公知道，你是一個好奇心滿滿、什麼都想知道的孩子，而且你會努力把自己該做的事做完。你還會把別人說的話默默記在心裡，真是又認真又貼心！',
+  h:'明年，聖誕老公公想送你三個小祝福：上課時，像站崗的小麋鹿一樣穩穩坐在位置上；別人說話時，先聽他說完，再說出你的想法；也把桌子和書包整理得整整齊齊。我相信你一定做得到！',
+  m:'這星期上課時，試試看穩穩坐在位置上；同學說話時，先聽他說完再舉手說話。'},
+ '謝秉軒':{p:'聖誕老公公知道，你是一個忠實又認真的孩子，每天都認真寫作業，大人說的話你都記得清清楚楚。你對媽媽和妹妹好貼心，她們有你一定很幸福！',
+  h:'明年，聖誕老公公希望你上課時，眼睛看著老師、耳朵仔細聽，越來越專心；也鼓起勇氣去認識新同學，交到很多很多好朋友。',
+  m:'這星期找一位同學，對他說「我們一起玩好嗎？」；上課時眼睛看著老師。'},
+ '王柏皓':{p:'聖誕老公公知道，你很想把每一件事都做好，這是一顆很棒的心！你玩遊戲的時候好熱情、好活潑，小精靈們都好想跟你一起玩。',
+  h:'遇到困難或不開心的時候，可以先深呼吸，慢慢想一想，再告訴大人「我需要幫忙」。慢慢想沒關係，大家都會等你。希望明年不管做什麼事，你都能像玩遊戲一樣有熱情，大家也會很想跟你一起玩！',
+  m:'這星期遇到難過或生氣的事，先深呼吸三次，再說「我需要幫忙」。'},
+ '郭旭禮':{p:'聖誕老公公知道，你的記性好棒，功課也做得很認真！你會默默注意身邊的每一件事，是一個很細心的孩子，難怪有好多同學喜歡跟你玩。',
+  h:'明年，聖誕老公公希望你遇到老師和長輩時，可以勇敢地說「老師好」；心裡想說的話，也試著說出來，讓大家更認識你。玩遊戲時，贏了很開心，輸了也笑著說「下次再加油」。',
+  m:'這星期遇到老師時，主動說一次「老師好」；玩完遊戲跟同學說「謝謝你陪我玩」。'}};
+const pf=()=>PF[S.name]||null;
 function replyText(){
-  const k=skill(),nm=S.name,dx=S.didX.trim().replace(/[。！!，,\s]+$/,''),g=S.wishX.trim(),ow=careOthers();
+  const k=skill(),nm=S.name,dx=S.didX.trim().replace(/[。！!，,\s]+$/,''),g=S.wishX.trim(),ow=careOthers(),P=pf();
   const who=ow?(S.other.match(/希望(.+?)(工作|身體|每天|都)/)||[])[1]:'';
-  return [
-   `親愛的${nm}：`,
+  return {h:`親愛的${nm}：`,ps:[
    `收信平安！我收到你的信了。北極郵局的小精靈把信送來時，麋鹿們都圍過來聽我念，大家都好開心！`,
    `你說你學會了「${k?k.n:'新的好行為'}」${dx?`，還說「${dx.length>40?dx.slice(0,40)+'……':dx}」`:''}，這真是了不起！${k?k.p:''}`,
+   ...(P?[P.p]:[]),
    `你想要${g?'的'+g:'的禮物'}，你用了很有禮貌的話來說，我已經寫進我的大本子裡了。${ow?`你還記得為${who||'別人'}許願，真是一個會關心別人的孩子。`:''}`,
-   `聖誕節前，請你完成下面的「好行為任務」，小精靈會在旁邊偷偷幫你加油喔！`,
-   `祝`,`天天快樂`,`聖誕老公公 上`,`${today()}`];
+   ...(P?[P.h]:[]),
+   `聖誕節前，請你完成下面的「好行為任務」，小精靈會在旁邊偷偷幫你加油喔！`],b:['祝','天天快樂'],s:'聖誕老公公 上',d:today()};
 }
 function replyView(){
   if(!S.read){S.step=4;return sendView()}
-  if(D.mode!=='now'&&!S.released) return `<div class="wait">${MAILBOX.replace('寄往北極','信箱')}<h2>信箱還是空的</h2><p class="sub">聖誕老公公的回信還在雪橇上，等老師說「信箱有信了」喔！</p><button class="ghost" data-act="home">回到名單</button></div>`;
-  const r=replyText(),k=skill()||SK[2];earn(3);
-  const rows=[['','稱呼',r[0]],...r.slice(1,5).map((t,i)=>['in',i==0?'問候的話':i==1?'書信內容':'',esc(t)]),['in','祝福的話','祝'],['','',r[6]],['r','寫信人',r[7]],['r','寫信日期',r[8]]];
-  rows[0][2]=esc(rows[0][2]);
-  return `<h2>聖誕老公公回信了！</h2><p class="sub">${say(r.join('。').replace(/：。/,'。'))}</p>
-  <div class="reply"><div>${paperHTML(rows,S.paper,'<div class="pm" style="border-color:#1d5a38;color:#1d5a38;top:auto;bottom:96px;right:24px">北極<br>聖誕老人<br>總郵局</div>','reply-paper')}</div>
-   <div><div class="mission"><h3>好行為任務卡</h3><p style="margin:0">${esc(S.name)} 的任務：</p><div class="bx">${esc(k.m)}</div>
+  if(D.mode!=='now'&&!S.released) return `<div class="wait">${MAILBOX.replace('寄往北極','信箱')}<h2>信箱還是空的</h2><p class="sub">聖誕老公公的回信還在雪橇上，等老師說「信箱有信了」喔！</p><p class="sub" style="font-size:15px">（老師：到頁面最下方「老師設定」按「信箱有信了」，或把回信方式改成「馬上回信」。）</p><button class="ghost" data-act="home">回到名單</button></div>`;
+  const r=replyText(),k=skill()||SK[2],M=(pf()||{}).m||k.m;earn(3);
+  const rows=[['','稱呼',esc(r.h)],...r.ps.map((t,i)=>['in',i==0?'問候的話':i==1?'書信內容':'',esc(t)]),['in','祝福的話',r.b[0]],['','',r.b[1]],['r','寫信人',r.s],['r','寫信日期',r.d]];
+  return `<h2>聖誕老公公回信了！</h2><p class="sub">${say([r.h.replace('：',''),...r.ps,...r.b,r.s].join('。'))}</p>
+  <div class="reply"><div>${S.paper==='v'?'<p class="sub" style="margin:0 0 6px">直式的信從右邊讀起，往左滑可以看完整封信。</p>':''}${paperHTML(rows,S.paper,'<div class="pm" style="border-color:#1d5a38;color:#1d5a38;top:auto;bottom:96px;right:24px">北極<br>聖誕老人<br>總郵局</div>','reply-paper')}</div>
+   <div><div class="mission"><h3>好行為任務卡</h3><p style="margin:0">${esc(S.name)} 的任務：</p><div class="bx">${esc(M)}</div>
      <p style="margin:8px 0 6px">每做到一次，就點一個星星：</p>
      <div class="ticks">${['一','二','三','四','五'].map((d,i)=>`<button class="${S.ticks.includes(i)?'on':''}" data-tick="${i}">★ ${d}</button>`).join('')}</div></div>
     <p style="margin-top:18px;font-size:20px"><b>你得到 3 滴水！</b>回到智慧學習島，就能幫你的花澆水。<br><a href="./" style="color:var(--red2)">‹ 回智慧學習島澆花</a></p><p style="margin-top:12px">小提醒：聖誕老公公的回信也是照書信格式寫的。按「顯示提示」找找看稱呼、問候的話、祝福的話、寫信人和寫信日期在哪裡。</p>
@@ -408,6 +425,7 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('toggle',e=>{if(e.target.id==='tdet')D._open=e.target.open},true);
 document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g&&S){S.step=+g.dataset.go;render();return}
   const b=e.target.closest('button,[data-slot],#flyEnv');if(!b)return;const d=b.dataset;
   if(d.say!==undefined){speak(d.say);return}
   if(b.id==='flyEnv'){drop();return}

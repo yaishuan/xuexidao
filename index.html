@@ -3309,7 +3309,7 @@ function gardenStory(){const t=GALL||{f:0,d:0},cap=ISPOTS.length,pct=Math.min(10
   <div class="gprog"><div class="gbar"><i style="width:${Math.max(pct,t.f?3:0)}%"></i></div><p>全班已經種出 <b>${t.f}</b> 朵花、澆了 <b>${t.d}</b> 滴水，小島種滿了 <b>${pct}%</b>。</p></div></div>`}
 function mapView(){gAllLoad();
   if(V.mstep===1&&REG[V.subj]&&(!LOCK||LOCK[V.subj])){const k=V.subj,R=REG[k],lk=LOCK&&LOCK[k];
-    return `${mapHead()}<main class="band mband"><nav class="mcrumb"><button class="btn" data-mgo="0">‹ 回島嶼地圖</button><h2>${R.e} ${R.n}：選一站出發</h2></nav>${regionSVG(k)}${gardenLine()}</main>`}
+    return `${mapHead()}<main class="band mband"><nav class="mcrumb"><button class="btn" data-mgo="0">‹ 回島嶼地圖</button><h2>${R.e} ${R.n}：選一站出發</h2></nav>${regionSVG(k)}${k==='social'?`<a href="santa.html" style="display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin:14px 0;padding:16px 20px;border-radius:20px;background:#b3161f;color:#fff;text-decoration:none;font-size:22px;box-shadow:0 4px 0 #6d0a10">🎄 季節活動：寄信給聖誕老公公<small style="font-size:16px;opacity:.9">二年級書信格式・寫信、投郵筒、收到北極回信</small></a>`:''}${gardenLine()}</main>`}
   V.mstep=0;const ks=Object.keys(REG).filter(k=>!LOCK||LOCK[k]);
   return `${mapHead()}<main class="band mband"><p class="mintro">歡迎來到智慧學習島！沿著小路走，選一條岔路開始探險吧！</p>${PORT()?islandSVGP():islandSVG()}${gardenLine()}</main>`}
 function mapCrumb(){const k=V.subj,R=REG[k]||{n:SUBJ[k],e:''},g=V.sub[k],gn=(SUBS[k].find(x=>x[0]===g)||[,''])[1];

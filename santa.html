@@ -142,7 +142,7 @@ header,main{position:relative;z-index:1}
 <body>
 <canvas id="snow"></canvas>
 <header>
-  <div class="hin"><h1>寄信給聖誕老公公</h1><div class="who" id="who"></div></div>
+  <div class="hin"><h1>寄信給聖誕老公公</h1><a href="./" style="color:#fff;font-size:17px;order:3">‹ 回智慧學習島</a><div class="who" id="who"></div></div>
   <div class="steps" id="steps"></div>
 </header>
 <main id="app"><p>北極郵局準備中……</p></main>
@@ -178,6 +178,7 @@ function save(){if(S)D.L[S.name]=S;try{localStorage.setItem(KEY,JSON.stringify(D
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
 function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';u.rate=.85;const v=speechSynthesis.getVoices().find(v=>/zh[-_]TW/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 let AC;function ding(n=1){try{AC=AC||new AudioContext();[0,1,2].slice(0,n+1).forEach((k,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=[1318,1568,2093][k];g.gain.setValueAtTime(.0001,AC.currentTime+i*.15);g.gain.exponentialRampToValueAtTime(.25,AC.currentTime+i*.15+.02);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+i*.15+.8);o.connect(g).connect(AC.destination);o.start(AC.currentTime+i*.15);o.stop(AC.currentTime+i*.15+.9)})}catch(e){}}
+const me=()=>{try{return localStorage.getItem('sped-player')||''}catch(e){return ''}};
 const say=t=>`<button class="say" data-say="${esc(t)}">唸給我聽</button>`;
 
 /* ---------- art ---------- */
@@ -238,7 +239,7 @@ function startView(){
     <h2>北極郵局今天開放收信！</h2>
     <p class="sub">寫一封有禮貌的信，投進郵筒，聖誕老公公真的會收到喔。${say('北極郵局今天開放收信！寫一封有禮貌的信，投進郵筒，聖誕老公公真的會收到喔。請按自己的名字開始。')}</p>
     ${kids.length?`<div class="kids">${kids.map(n=>{const L=D.L[n];return `<button class="kid ${L&&L.step>=5?'done':''}" data-kid="${esc(n)}">${esc(n)}<small>${L?(L.step>=5?'已經收到回信':L.step==4?'信在路上':'寫到第 '+L.step+' 步'):'還沒開始'}</small></button>`}).join('')}</div>`:''}
-    <div class="row"><input id="nm" placeholder="寫上你的名字" style="max-width:240px"><button class="big" data-act="newkid">開始寫信</button></div>
+    <div class="row"><input id="nm" placeholder="寫上你的名字" style="max-width:240px" value="${esc(me())}"><button class="big" data-act="newkid">開始寫信</button></div>
   </div>${HERO}</div>`;
 }
 function partChips(arr,field,cur){return `<div class="chips">${arr.map((t,i)=>`<button class="chip ${cur===t?'on':''}" data-fill="${field}" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>`}

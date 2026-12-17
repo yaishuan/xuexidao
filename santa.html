@@ -313,11 +313,9 @@ function checkView(){
 }
 const ZB=z=>[...String(z)].map(c=>`<span class="zb">${c}</span>`).join('');
 const SLOTN={tz:'收信人郵遞區號',ta:'收信人地址',tn:'收信人姓名',fz:'寄信人郵遞區號',fa:'寄信人地址',fn:'寄信人'};
-function xCards(A){const W='這是寫在信紙上的話，不是寫在信封上的喔',ph=[['聖誕快樂',W],['親愛的聖誕老公公：',W],['祝 心想事成',W],['收信平安！',W]],h=hsh(S.name);
- const os=D.kids.filter(o=>o!==S.name).sort((x,y)=>hsh(S.name+'|'+x)-hsh(S.name+'|'+y)),c=[];
- if(os[0]){const B=addrOf(os[0]);c.push({t:B.addr,m:`這是${os[0]}的地址，不是你的喔`})}
- const o2=os[1]||os[0];if(o2){const B=addrOf(o2);c.push(h%2||B.zip===A.zip?{t:o2+' 緘',m:`這是${o2}的名字，寄信人要寫你自己`}:{t:B.zip,z:1,m:`這是${o2}家的郵遞區號喔`})}
- return [{t:ph[h%ph.length][0],m:W},...c].map((x,i)=>Object.assign({k:'x'+i},x))}
+function xCards(A){const W='這是寫在信紙上的話，不是寫在信封上的喔',ph=['聖誕快樂','親愛的聖誕老公公：','祝 心想事成','收信平安！','天天快樂'],h=hsh(S.name),a=h%ph.length,b=(a+1+Math.floor(h/7)%(ph.length-1))%ph.length;
+ return [ph[a],ph[b]].map((t,i)=>({k:'x'+i,t,m:W}))}
+const CL={fz:'寄信人（你）的郵遞區號',fa:'寄信人（你）的地址',tz:'收信人（聖誕老公公）的郵遞區號',ta:'收信人（聖誕老公公）的地址'};
 function envCards(){const A=addrOf(S.name),c=[
  {k:'tz',t:'96930',z:1},{k:'ta',t:'芬蘭 北極圈 聖誕老人村 聖誕老人總郵局'},{k:'tn',t:'聖誕老公公 啟'},
  {k:'fz',t:A.zip,z:1},{k:'fa',t:A.addr},{k:'fn',t:S.name+' 緘'},
@@ -327,12 +325,12 @@ function envView(){
   const e=S.env,cards=envCards(),v=S.envMode==='v';
   const sl=k=>{const c=cards.find(c=>c.k===k),z=c.z;return `<div class="slot s-${k} ${v&&!z?'vt':''} ${e[k]?'f':''} ${envPick&&envPick!=='stamp'&&!e[k]?'pick':''}" data-slot="${k}">${e[k]?(z?ZB(c.t):esc(c.t)):SLOTN[k]}</div>`};
   const done=['tz','ta','tn','fz','fa','fn','stamp'].every(k=>e[k]);
-  return `<h2>第三步：寫信封、貼郵票</h2><p class="sub">先點右邊的卡片，再點信封上的空格。小心，有三張卡片不應該寫在你的信封上！${say('先點右邊的卡片，再點信封上的空格。小心，有三張卡片不應該寫在你的信封上！')}</p>
+  return `<h2>第三步：寫信封、貼郵票</h2><p class="sub">先點右邊的卡片，再點信封上的空格。小心，有兩張卡片不是寫在信封上的！${say('先點右邊的卡片，再點信封上的空格。小心，有兩張卡片不是寫在信封上的！')}</p>
   <div class="row" style="margin-bottom:12px"><button class="${v?'big':'ghost'}" data-env="v" style="font-size:18px">直式信封</button><button class="${v?'ghost':'big'}" data-env="h" style="font-size:18px">橫式信封</button></div>
   <div class="envgrid"><div class="env ${v?'v':'h'}">${v?'<div class="redbox"></div>':''}
     <div class="slot s-stamp ${e.stamp?'f':''} ${envPick==='stamp'?'pick':''}" data-slot="stamp">${e.stamp?STAMPS[e.stamp-1]():'貼郵票處'}</div>
     ${['tz','ta','tn','fa','fn','fz'].map(sl).join('')}</div>
-   <div><b>信封卡片</b><div class="cards">${cards.map(c=>`<button class="card ${envPick===c.k?'sel':''} ${e[c.k]?'used':''}" data-card="${c.k}">${c.z?ZB(c.t):esc(c.t)}</button>`).join('')}</div>
+   <div><b>信封卡片</b><div class="cards">${cards.map(c=>`<button class="card ${envPick===c.k?'sel':''} ${e[c.k]?'used':''}" data-card="${c.k}">${CL[c.k]?`<small style="display:block;font-size:14px;color:var(--soft)">${CL[c.k]}</small>`:''}${c.z?ZB(c.t):esc(c.t)}</button>`).join('')}</div>
     <p style="margin:16px 0 6px"><b>選一張郵票</b>（貼在${v?'左上角':'右上角'}）</p><div class="stamps">${STAMPS.map((f,i)=>`<button class="stamp ${envPick==='stamp'&&S._st===i+1?'sel':''}" data-stamp="${i+1}">${f()}</button>`).join('')}</div></div></div>
   <div class="row end"><button class="ghost" data-act="back">回去檢查</button><button class="big" data-act="next" ${done?'':'disabled'}>${done?'封好信封，去投郵筒':'把信封寫完整'}</button></div>`;
 }

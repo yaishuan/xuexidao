@@ -290,7 +290,9 @@ function render(){
   window.scrollTo({top:0});
   save();
 }
+let PICK='';
 function startView(){
+  if(PICK)return `<div class="wait" style="text-align:center"><h2 style="font-size:34px">你是 <span style="color:var(--red2)">${esc(PICK)}</span> 嗎？</h2><p class="sub">${say('你是'+PICK+'嗎？')}看清楚自己的名字再按喔！</p><div class="row" style="justify-content:center;gap:18px;margin-top:18px"><button class="big" data-pickok="1" style="font-size:24px">對，我是 ${esc(PICK)}</button><button class="ghost" data-pickno="1" style="font-size:22px">不是，重新選</button></div></div>`;
   const kids=D.kids.length?D.kids:[];
   return `<div class="hero"><div>
     <h2>北極郵局今天開放收信！</h2>
@@ -493,7 +495,9 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button,[data-slot],#flyEnv');if(!b)return;const d=b.dataset;
   if(d.say!==undefined){speak(d.say);return}
   if(b.id==='flyEnv'){drop();return}
-  if(d.kid){openKid(d.kid);return}
+  if(d.kid){PICK=d.kid;render();return}
+  if(d.pickok){const n=PICK;PICK='';openKid(n);return}
+  if(d.pickno!==undefined){PICK='';render();return}
   if(d.wt!==undefined&&!S.wishX.trim()){toast('先在上面寫你想要的禮物');$('f-wishX').focus();return}
   if(d.greet!==undefined||d.bless!==undefined||d.skill||d.other||d.wt!==undefined){if(d.greet!==undefined)S.greet=d.greet;else if(d.bless!==undefined)S.bless=+d.bless;else if(d.skill)S.skill=d.skill;else if(d.other){S.other=d.other;S.otherX='';const ox=$('f-otherX');if(ox)ox.value=''}else S.wishTpl=+d.wt;b.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));updPaper();save();return}
   if(d.paper){S.paper=d.paper;render();return}
@@ -547,7 +551,7 @@ const snowR=new ResizeObserver(rs);snowR.observe(document.body);
 (function fall(){cx.clearRect(0,0,cv.width,cv.height);cx.fillStyle='rgba(200,215,230,.7)';fl.forEach(p=>{p.y+=p.s;p.x+=Math.sin(p.y/40)*.3;if(p.y>cv.height){p.y=-5;p.x=Math.random()*cv.width}cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill()});requestAnimationFrame(fall)})();
 
 /* ---------- boot ---------- */
-function start(h){pull();load();if(h&&h.D)D=Object.assign(D,h.D);S=D.cur?Object.assign(blank(D.cur),D.L[D.cur]||{}):null;render()}
+function start(h){pull();load();if(h&&h.D)D=Object.assign(D,h.D);D.cur='';S=null;PICK='';render()}
 window.claude?.hot?.snapshot?.(()=>({D:(save(),D)}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }

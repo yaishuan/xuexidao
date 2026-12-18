@@ -182,13 +182,13 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const KEY='santa-letter-v2';
 const STEPS=['寫信','禮貌檢查','信封','投郵筒','回信'];
 const SK=[
- {k:'turn',n:'輪流排隊',s:'這一年，我學會了輪流排隊，不插隊。',p:'會等待、會輪流的孩子，大家都很喜歡跟他一起玩。',m:'這星期排隊或玩遊戲時，對同學說一次「你先請」。'},
- {k:'share',n:'和同學分享',s:'這一年，我學會了和同學分享玩具和文具。',p:'分享會讓快樂變成兩倍，小精靈們也都學你一起分享呢！',m:'這星期找一次機會，把東西借給同學，並說「給你用」。'},
- {k:'polite',n:'說請、謝謝、對不起',s:'這一年，我學會了說「請、謝謝、對不起」。',p:'有禮貌的話像魔法一樣，會讓聽的人心裡暖暖的。',m:'這星期每天至少說一次「謝謝」，數數看你說了幾次。'},
- {k:'calm',n:'生氣時先深呼吸',s:'這一年，我學會了生氣的時候先深呼吸，再說出自己的感覺。',p:'能讓自己冷靜下來，是很勇敢、很厲害的本領。',m:'這星期生氣或難過時，試試看深呼吸三次，再說「我覺得……」。'},
- {k:'help',n:'幫助需要的同學',s:'這一年，我學會了主動幫助需要的同學。',p:'願意幫助別人的孩子，就像北極最亮的那顆星星。',m:'這星期問一位同學「需要幫忙嗎？」，並幫他一次。'},
- {k:'listen',n:'認真聽別人說話',s:'這一年，我學會了別人說話時，眼睛看著他，認真聽完。',p:'認真聽別人說話，別人會覺得你很尊重他。',m:'這星期同學說話時，看著他的眼睛，等他說完再回答。'},
- {k:'lose',n:'輸了也不生氣',s:'這一年，我學會了玩遊戲輸了也不生氣，還會說「下次再加油」。',p:'輸了還能笑著說加油，真是有風度的好孩子。',m:'這星期玩遊戲後，不管輸贏都跟同學說「謝謝你陪我玩」。'}
+ {k:'turn',ex:['下課排隊喝水','沒有插隊，在後面等'],n:'輪流排隊',s:'這一年，我學會了輪流排隊，不插隊。',p:'會等待、會輪流的孩子，大家都很喜歡跟他一起玩。',m:'這星期排隊或玩遊戲時，對同學說一次「你先請」。'},
+ {k:'share',ex:['同學忘了帶橡皮擦','把我的橡皮擦借給他'],n:'和同學分享',s:'這一年，我學會了和同學分享玩具和文具。',p:'分享會讓快樂變成兩倍，小精靈們也都學你一起分享呢！',m:'這星期找一次機會，把東西借給同學，並說「給你用」。'},
+ {k:'polite',ex:['同學借我鉛筆','跟他說「謝謝」'],n:'說請、謝謝、對不起',s:'這一年，我學會了說「請、謝謝、對不起」。',p:'有禮貌的話像魔法一樣，會讓聽的人心裡暖暖的。',m:'這星期每天至少說一次「謝謝」，數數看你說了幾次。'},
+ {k:'calm',ex:['同學不小心撞到我','先深呼吸，再說「你撞到我了」'],n:'生氣時先深呼吸',s:'這一年，我學會了生氣的時候先深呼吸，再說出自己的感覺。',p:'能讓自己冷靜下來，是很勇敢、很厲害的本領。',m:'這星期生氣或難過時，試試看深呼吸三次，再說「我覺得……」。'},
+ {k:'help',ex:['同學的書掉在地上','幫他撿起來'],n:'幫助需要的同學',s:'這一年，我學會了主動幫助需要的同學。',p:'願意幫助別人的孩子，就像北極最亮的那顆星星。',m:'這星期問一位同學「需要幫忙嗎？」，並幫他一次。'},
+ {k:'listen',ex:['老師在講故事','眼睛看著老師，聽到最後'],n:'認真聽別人說話',s:'這一年，我學會了在別人說話時，眼睛看著他，認真聽他說完。',p:'認真聽別人說話，別人會覺得你很尊重他。',m:'這星期同學說話時，看著他的眼睛，等他說完再回答。'},
+ {k:'lose',ex:['下課玩猜拳輸了','跟同學說「下次再加油」'],n:'輸了也不生氣',s:'這一年，我學會了玩遊戲輸了也不生氣，還會說「下次再加油」。',p:'輸了還能笑著說加油，真是有風度的好孩子。',m:'這星期玩遊戲後，不管輸贏都跟同學說「謝謝你陪我玩」。'}
 ];
 const GREET=['收信平安！','您好！北極現在一定很冷吧？','您好！您和麋鹿們最近好嗎？','您好！快到聖誕節了，您一定很忙吧？'];
 const WISHT=['如果可以，我希望能收到{x}。','請問我可以得到{x}嗎？','我很想要{x}，如果您不忙，可以送給我嗎？'];
@@ -201,11 +201,14 @@ const mix=(arr,seed)=>arr.map((x,i)=>[hsh(seed+i),x,i]).sort((a,b)=>a[0]-b[0]);
 const ZH='〇一二三四五六七八九';
 const zhn=n=>n<=10?(n==10?'十':ZH[n]):n<20?'十'+ZH[n-10]:ZH[Math.floor(n/10)]+'十'+(n%10?ZH[n%10]:'');
 const today=()=>{const d=new Date();return zhn(d.getMonth()+1)+'月'+zhn(d.getDate())+'日'};
-const blank=name=>({name,step:1,greet:'',skill:'',didX:'',wishX:'',wishTpl:-1,other:'',otherX:'',bless:-1,mon:0,day:0,quiz:null,feel:null,env:{},envMode:'v',paper:'v',sentAt:0,read:false,ticks:[]});
+const blank=name=>({name,step:1,greet:'',skill:'',didX:'',didW:'',didD:'',wishX:'',wishTpl:-1,other:'',otherX:'',bless:-1,mon:0,day:0,quiz:null,feel:null,env:{},envMode:'v',paper:'v',sentAt:0,read:false,ticks:[]});
 const wishOf=L=>L.wishX&&L.wishTpl>=0?WISHT[L.wishTpl].replace('{x}',L.wishX.trim()):'';
 const skOf=L=>(SK.find(x=>x.k===L.skill)||{}).s||'';
 const CONJ=/^(例如|比如|像是|像|有一次|因為|所以|而且|還有|然後|我)/;
-const didOf=L=>{let d=(L.didX||'').trim().replace(/[。！!，,\s]+$/,'');if(!d)return '';return (CONJ.test(d)?(/^我/.test(d)?'例如，':''):'例如，')+d+'。'};
+const cut=x=>String(x||'').trim().replace(/^[，,。\s]+|[。！!？?，,、\s]+$/g,'');
+/* 自己寫的一句：「（什麼時候）的時候，我（做了什麼）」 */
+const didSent=L=>{if(cut(L.didW)||cut(L.didD)||!cut(L.didX)){const w=cut(L.didW).replace(/^(在|當)/,'').replace(/(的時候|時候|的時|時)$/,''),d=cut(L.didD).replace(/^我/,'');if(!d)return '';return (w?w+'的時候，':'')+'我'+d}let d=cut(L.didX);return d};
+const didOf=L=>{const d=didSent(L);if(!d)return '';if(cut(L.didW)||cut(L.didD))return '例如，'+d+'。';return (CONJ.test(d)?(/^我/.test(d)?'例如，':''):'例如，')+d+'。'};
 const otherOf=L=>{const x=(L.otherX||'').trim().replace(/^我?也?希望/,'').replace(/[。！!，,\s]+$/,'');return x?'我也希望'+x+'。':(L.other&&L.other!=='none'?L.other:'')};
 const dateOf=L=>L.mon&&L.day?zhn(+L.mon)+'月'+zhn(+L.day)+'日':'';
 let D={kids:['邱宇翔','王柏皓','謝秉軒','郭旭禮'],cur:'',school:'',speed:1,mode:'now',L:{}};
@@ -269,7 +272,7 @@ const careOthers=()=>!!otherOf(S);
 function checks(){return [
  [!!S.greet,'我有選問候的話','寫信先問好，是一種禮貌。'],
  [!!S.skill,'我有選自己做到的好行為','選一個你在社會技巧課學會、而且真的做到的。'],
- [S.didX.trim().length>=2,'我有自己寫一句話','自己寫一句：你什麼時候做到的？'],
+ [(cut(S.didW).length>=2&&cut(S.didD).length>=2)||(!cut(S.didD)&&cut(S.didX).length>=2),'我有自己寫一句話','自己寫一句：什麼時候？你做了什麼？兩格都要寫喔。'],
  [!!wishOf(S),'我用有禮貌的話說出想要的禮物','寫上禮物，再選一種有禮貌的說法。'],
  [S.bless>=0,'我有選祝福的話','「祝」空兩格；下一行的祝福話要頂格。'],
  [!!dateOf(S),'我有選寫信日期','選一選今天是幾月幾日。']]}
@@ -311,8 +314,9 @@ function writeView(){
    <div class="part"><h3><span class="tag">書信內容①</span>這一年我做到的好行為 ${say('這一年，你在社會技巧課學會了什麼好行為？選一個你真的做到的，再自己寫一句。')}</h3>
      <p class="hint">選一個你在社會技巧課學會、而且真的做到的。</p>
      <div class="chips">${SK.map(x=>`<button class="chip ${S.skill===x.k?'on':''}" data-skill="${x.k}">${x.n}</button>`).join('')}</div>
-     <p class="hint" style="margin-top:4px">再自己寫一句：你什麼時候做到的？信紙上會自動加上「例如，」接在後面。</p>
-     <div class="row" style="flex-wrap:nowrap"><span style="flex:none">例如，</span><input id="f-didX" data-f="didX" value="${esc(S.didX)}" placeholder="下課排隊喝水時，我沒有插隊"></div></div>
+     <p class="hint" style="margin-top:4px">再自己寫一句：<b>什麼時候</b>？你<b>做了什麼</b>？要跟上面選的好行為有關喔。</p>
+     ${(()=>{const e=(skill()||{}).ex||['下課排隊喝水','沒有插隊，在後面等'];return `<div class="row" style="flex-wrap:nowrap;margin-bottom:6px"><span style="flex:none">例如，</span><input id="f-didW" data-f="didW" value="${esc(S.didW||'')}" placeholder="${esc(e[0])}" aria-label="什麼時候"><span style="flex:none">的時候，</span></div>
+     <div class="row" style="flex-wrap:nowrap"><span style="flex:none">我</span><input id="f-didD" data-f="didD" value="${esc(S.didD||'')}" placeholder="${esc(e[1])}" aria-label="做了什麼"><span style="flex:none">。</span></div>`})()}</div>
    <div class="part"><h3><span class="tag">書信內容②</span>有禮貌地說出想要的禮物 ${say('先寫你想要的禮物，再選一種有禮貌的說法。不要說：我要。')}</h3>
      <p class="hint">先寫你想要的禮物，再選一種有禮貌的說法。</p>
      <input id="f-wishX" data-f="wishX" value="${esc(S.wishX)}" placeholder="例如：一本恐龍書">
@@ -416,7 +420,7 @@ const DID=[
 const GIFT=[g=>`你想要的${g}，你用很有禮貌的話告訴我了，我已經寫進大本子裡。`,g=>`至於${g}，你說得好有禮貌，小精靈們已經仔細記下來了。`,g=>`你說希望能收到${g}，我已經把它寫在我的禮物清單上。`,g=>`你很有禮貌地說出想要的${g}，我已經請小精靈記在大本子裡了。`];
 const pf=()=>PF[S.name]||null;
 function replyText(){
-  const k=skill(),nm=S.name,dx=S.didX.trim().replace(/[。！!，,\s]+$/,''),g=S.wishX.trim()||'禮物',ow=careOthers(),P=pf(),ix=P?P.i:hsh(nm)%4;
+  const k=skill(),nm=S.name,dx=didSent(S),g=S.wishX.trim()||'禮物',ow=careOthers(),P=pf(),ix=P?P.i:hsh(nm)%4;
   const who=ow?(otherOf(S).match(/希望(.+?)(工作|身體|每天|都)/)||[])[1]:'';
   return {h:`親愛的${nm}：`,ps:[
    OPEN[ix],

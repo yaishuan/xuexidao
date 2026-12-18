@@ -230,7 +230,9 @@ function loadT(o){SRVERR='';return api(Object.assign({a:'sall',tk:tk()},o||{})).
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
 function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';u.rate=.85;const v=speechSynthesis.getVoices().find(v=>/zh[-_]TW/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 let AC;function ding(n=1){try{AC=AC||new AudioContext();[0,1,2].slice(0,n+1).forEach((k,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=[1318,1568,2093][k];g.gain.setValueAtTime(.0001,AC.currentTime+i*.15);g.gain.exponentialRampToValueAtTime(.25,AC.currentTime+i*.15+.02);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+i*.15+.8);o.connect(g).connect(AC.destination);o.start(AC.currentTime+i*.15);o.stop(AC.currentTime+i*.15+.9)})}catch(e){}}
-const isT=()=>{try{return location.hash==='#teacher'&&!!localStorage.getItem('xd-tk')}catch(e){return false}};
+const isT=()=>{try{return location.hash!=='#student'&&!!localStorage.getItem('xd-tk')}catch(e){return false}};
+/* 學生用代號登入學習島 → 直接用自己的名字寫信，不用選名字 */
+const myName=()=>{try{if(localStorage.getItem('xd-tk'))return '';const m=JSON.parse(localStorage.getItem('xd-me')||'null');return m&&m.name?String(m.name):''}catch(e){return ''}};
 addEventListener('hashchange',()=>{try{render()}catch(e){}});
 const me=()=>{try{return localStorage.getItem('sped-player')||''}catch(e){return ''}};
 const say=t=>`<button class="say" data-say="${esc(t)}">唸給我聽</button>`;
@@ -327,7 +329,7 @@ function writeView(){
      <select id="f-day" data-f="day" aria-label="日"><option value="0">幾日</option>${Array.from({length:31},(_,i)=>`<option value="${i+1}" ${+S.day===i+1?'selected':''}>${zhn(i+1)}日</option>`).join('')}</select></div></div>
   </div>
   <div class="paperwrap"><div class="row" style="justify-content:space-between;margin-bottom:8px"><b>我的信紙</b><span class="row"><button class="${S.paper==='v'?'big':'ghost'}" data-paper="v" style="font-size:16px;padding:6px 14px">直式</button><button class="${S.paper==='v'?'ghost':'big'}" data-paper="h" style="font-size:16px;padding:6px 14px">橫式</button><button class="ghost" data-act="labels">${labels?'藏起提示':'顯示提示'}</button><button class="say" data-act="readletter">唸整封信</button></span></div><div id="paper">${letterHTML(S)}</div></div></div>
-  <div class="row end"><button class="ghost" data-act="home">換人</button><button class="big" data-act="next">寫好了，去檢查</button></div>`;
+  <div class="row end">${myName()&&!isT()?'':'<button class="ghost" data-act="home">換人</button>'}<button class="big" data-act="next">寫好了，去檢查</button></div>`;
 }
 function checkView(){
   const c=checks(),all=c.every(x=>x[0]);
@@ -519,7 +521,7 @@ document.addEventListener('click',e=>{
   if(d.del){delete D.L[d.del];if(S&&S.name===d.del)S=null;D.cur='';save();render();return}
   const a=d.act;
   if(a==='newkid'){const n=$('nm').value.trim();if(!n){toast('請先寫上名字');return}if(!D.kids.includes(n))D.kids.push(n);openKid(n)}
-  if(a==='home'){S=null;VIEW=false;D.cur='';render()}
+  if(a==='home'){if(myName()&&!isT()){location.href='./';return}S=null;VIEW=false;D.cur='';render()}
   if(a==='srel'){loadT({a:'sset',rel:1}).then(()=>{ding(2);toast('信箱有信了！全班的回信都放出去了')})}
   if(a==='srefresh'){loadT()}
   if(a==='next'){if(S.step===1&&!S.skill&&!S.wishX.trim()){toast('先把信寫一寫喔');return}S.step++;render()}
@@ -551,7 +553,7 @@ const snowR=new ResizeObserver(rs);snowR.observe(document.body);
 (function fall(){cx.clearRect(0,0,cv.width,cv.height);cx.fillStyle='rgba(200,215,230,.7)';fl.forEach(p=>{p.y+=p.s;p.x+=Math.sin(p.y/40)*.3;if(p.y>cv.height){p.y=-5;p.x=Math.random()*cv.width}cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill()});requestAnimationFrame(fall)})();
 
 /* ---------- boot ---------- */
-function start(h){pull();load();if(h&&h.D)D=Object.assign(D,h.D);D.cur='';S=null;PICK='';render()}
+function start(h){pull();load();if(h&&h.D)D=Object.assign(D,h.D);D.cur='';S=null;PICK='';const n=myName();if(n&&!isT()){openKid(n);return}render()}
 window.claude?.hot?.snapshot?.(()=>({D:(save(),D)}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }

@@ -207,7 +207,8 @@ function save(){if(S)D.L[S.name]=S;try{localStorage.setItem(KEY,JSON.stringify(D
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
 function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';u.rate=.85;const v=speechSynthesis.getVoices().find(v=>/zh[-_]TW/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 let AC;function ding(n=1){try{AC=AC||new AudioContext();[0,1,2].slice(0,n+1).forEach((k,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=[1318,1568,2093][k];g.gain.setValueAtTime(.0001,AC.currentTime+i*.15);g.gain.exponentialRampToValueAtTime(.25,AC.currentTime+i*.15+.02);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+i*.15+.8);o.connect(g).connect(AC.destination);o.start(AC.currentTime+i*.15);o.stop(AC.currentTime+i*.15+.9)})}catch(e){}}
-const isT=()=>{try{return !!localStorage.getItem('xd-tk')}catch(e){return false}};
+const isT=()=>{try{return location.hash==='#teacher'&&!!localStorage.getItem('xd-tk')}catch(e){return false}};
+addEventListener('hashchange',()=>{try{render()}catch(e){}});
 const me=()=>{try{return localStorage.getItem('sped-player')||''}catch(e){return ''}};
 const say=t=>`<button class="say" data-say="${esc(t)}">唸給我聽</button>`;
 
@@ -419,7 +420,7 @@ function teacherView(){
    <div class="row" style="margin:10px 0"><b>送信速度：</b>${[[.5,'快（約 9 秒）'],[1,'一般（約 18 秒）'],[3,'慢（約 1 分鐘）']].map(([v,t])=>`<button class="${D.speed==v?'big':'ghost'}" data-speed="${v}" style="font-size:17px">${t}</button>`).join('')}</div>
    ${D.mode==='later'?`<button class="big" data-act="release">信箱有信了！（放出這台裝置上所有回信）</button>`:''}
    <div class="tl">${names.length?names.map(n=>{const L=D.L[n];return `<div class="row"><span><b>${esc(n)}</b>　${L.step>=5?'已收到回信':L.sentAt?'已寄出':'寫到第 '+L.step+' 步'}</span><span class="row"><button class="ghost" data-open="${esc(n)}">打開</button><button class="ghost" data-del="${esc(n)}">清除</button></span></div>`}).join(''):'<p class="sub">這台裝置還沒有學生寫信。</p>'}</div>
-   <p class="sub" style="font-size:15px">只有用老師密碼登入學習島的裝置才看得到這一區。設定與收件簿每台裝置各自記錄。四位學生各用一台裝置就能同時寫；只有一台時，也可以在名單裡輪流切換。</p></details>`;
+   <p class="sub" style="font-size:15px">只有網址最後加上 #teacher、而且這台裝置用老師密碼登入過學習島，才看得到這一區；學生直接打開不會看到。設定與收件簿每台裝置各自記錄。四位學生各用一台裝置就能同時寫；只有一台時，也可以在名單裡輪流切換。</p></details>`;
 }
 
 /* ---------- events ---------- */

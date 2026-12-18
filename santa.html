@@ -194,16 +194,29 @@ const mix=(arr,seed)=>arr.map((x,i)=>[hsh(seed+i),x,i]).sort((a,b)=>a[0]-b[0]);
 const ZH='〇一二三四五六七八九';
 const zhn=n=>n<=10?(n==10?'十':ZH[n]):n<20?'十'+ZH[n-10]:ZH[Math.floor(n/10)]+'十'+(n%10?ZH[n%10]:'');
 const today=()=>{const d=new Date();return zhn(d.getMonth()+1)+'月'+zhn(d.getDate())+'日'};
-const blank=name=>({name,step:1,greet:'',skill:'',didX:'',wishX:'',wishTpl:-1,other:'',bless:-1,mon:0,day:0,quiz:null,feel:null,env:{},envMode:'v',paper:'v',sentAt:0,read:false,ticks:[]});
+const blank=name=>({name,step:1,greet:'',skill:'',didX:'',wishX:'',wishTpl:-1,other:'',otherX:'',bless:-1,mon:0,day:0,quiz:null,feel:null,env:{},envMode:'v',paper:'v',sentAt:0,read:false,ticks:[]});
 const wishOf=L=>L.wishX&&L.wishTpl>=0?WISHT[L.wishTpl].replace('{x}',L.wishX.trim()):'';
 const skOf=L=>(SK.find(x=>x.k===L.skill)||{}).s||'';
+const CONJ=/^(例如|比如|像是|像|有一次|因為|所以|而且|還有|然後|我)/;
+const didOf=L=>{let d=(L.didX||'').trim().replace(/[。！!，,\s]+$/,'');if(!d)return '';return (CONJ.test(d)?(/^我/.test(d)?'例如，':''):'例如，')+d+'。'};
+const otherOf=L=>{const x=(L.otherX||'').trim().replace(/^我?也?希望/,'').replace(/[。！!，,\s]+$/,'');return x?'我也希望'+x+'。':(L.other&&L.other!=='none'?L.other:'')};
 const dateOf=L=>L.mon&&L.day?zhn(+L.mon)+'月'+zhn(+L.day)+'日':'';
 let D={kids:['邱宇翔','王柏皓','謝秉軒','郭旭禮'],cur:'',school:'',speed:1,mode:'now',L:{}};
 let S=null, envPick=null, labels=true, timers=[];
 function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x)D=Object.assign(D,x)}catch(e){}if(!D.kids||!D.kids.length)D.kids=['邱宇翔','王柏皓','謝秉軒','郭旭禮']}
 const EARN='santa-earn';
 function earn(n){try{const e=JSON.parse(localStorage.getItem(EARN)||'{}');if(S.earned)return;S.earned=1;e[S.name]=(+e[S.name]||0)+n;localStorage.setItem(EARN,JSON.stringify(e))}catch(e){}}
-function save(){if(S)D.L[S.name]=S;try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
+function save(){if(S)D.L[S.name]=S;try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}if(S&&!VIEW){clearTimeout(save.t);save.t=setTimeout(push,1500)}}
+const API='https://script.google.com/macros/s/AKfycbzRYfxsOYdNqE0U-1NV2MCM2Cu8gozr5IVQ3mwuOsmv4eB09C1XU0Ht-E-syhBDf5ms/exec';
+function api(o){return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o),redirect:'follow'}).then(r=>r.json()).then(j=>{if(!j||!j.ok)throw new Error((j&&j.err)||'fail');return j})}
+let CFG=null,SRV=null,SRVERR='',VIEW=false;
+const mode=()=>CFG&&CFG.mode?CFG.mode:D.mode;
+const isRel=L=>!!(L&&(L.released||(CFG&&CFG.rel&&L.sentAt&&CFG.rel>=L.sentAt)));
+function push(){if(!S||VIEW)return;const L=Object.assign({},S);delete L._st;api({a:'sput',name:S.name,L}).then(j=>{CFG=j.cfg||CFG}).catch(()=>{})}
+function pull(){return api({a:'sget'}).then(j=>{const was=S&&isRel(S);CFG=j.cfg||{};if(S&&!was&&isRel(S)&&S.step>=4&&S.read)render()}).catch(()=>{})}
+setInterval(()=>{if(S&&S.read&&!VIEW&&mode()!=='now'&&!isRel(S))pull()},8000);
+function tk(){try{return localStorage.getItem('xd-tk')||''}catch(e){return ''}}
+function loadT(o){SRVERR='';return api(Object.assign({a:'sall',tk:tk()},o||{})).then(j=>{SRV=j;CFG=j.cfg||{}}).catch(e=>{SRVERR=e.message==='login'?'老師密碼驗證失敗，請重新用老師密碼登入學習島。':'雲端收件簿還沒開通：請在 Apps Script 貼上「聖誕信.gs」並重新部署（說明在檔案最上面）。'}).then(()=>{const d=$('tdet');if(d){d.outerHTML=teacherView()}})}
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
 function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';u.rate=.85;const v=speechSynthesis.getVoices().find(v=>/zh[-_]TW/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 let AC;function ding(n=1){try{AC=AC||new AudioContext();[0,1,2].slice(0,n+1).forEach((k,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=[1318,1568,2093][k];g.gain.setValueAtTime(.0001,AC.currentTime+i*.15);g.gain.exponentialRampToValueAtTime(.25,AC.currentTime+i*.15+.02);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+i*.15+.8);o.connect(g).connect(AC.destination);o.start(AC.currentTime+i*.15);o.stop(AC.currentTime+i*.15+.9)})}catch(e){}}
@@ -226,13 +239,13 @@ const HERO=`<svg viewBox="0 0 520 420"><rect x="0" y="0" width="520" height="420
 function paperHTML(rows,mode,extra,cls){
   return `<div class="paper ${mode==='v'?'vt':''} ${labels?'':'nolb'} ${cls||''}">${extra||''}${rows.map(([c,lb,h])=>`<p class="${c}">${lb?`<span class="lb">${lb}</span>`:''}${h}</p>`).join('')}</div>`}
 function letterHTML(L,showPm){
-  const ph=(v,t)=>v?esc(v):`<span class="ph">${t}</span>`,b=BLESS[L.bless],dx=L.didX.trim(),ow=L.other&&L.other!=='none';
+  const ph=(v,t)=>v?esc(v):`<span class="ph">${t}</span>`,b=BLESS[L.bless],dx=didOf(L),ow=otherOf(L);
   return paperHTML([
    ['','稱呼','親愛的聖誕老公公：'],
    ['in','問候的話',ph(L.greet,'（問候的話）')],
-   ['in','書信內容',ph(skOf(L),'（我做到的好行為）')+(dx?esc(dx.replace(/[。！!]?$/,'。')):showPm?'':'<span class="ph">（自己寫一句）</span>')],
+   ['in','書信內容',ph(skOf(L),'（我做到的好行為）')+(dx?esc(dx):showPm?'':'<span class="ph">（自己寫一句）</span>')],
    ['in','',ph(wishOf(L),'（我想要的禮物）')],
-   ...(ow?[['in','',esc(L.other)]]:!L.other&&!showPm?[['in','','<span class="ph">（為別人許願，可以不選）</span>']]:[]),
+   ...(ow?[['in','',esc(ow)]]:!L.other&&!showPm?[['in','','<span class="ph">（為別人許願，可以不選）</span>']]:[]),
    ['in','祝福的話',b?esc(b[0]):'<span class="ph">（祝）</span>'],
    ['','',b?esc(b[1]):'<span class="ph">（祝福的話）</span>'],
    ['r','寫信人',esc(L.name)+' 上'],
@@ -240,7 +253,7 @@ function letterHTML(L,showPm){
 }
 const polite=w=>/(請|希望|可以|能不能|如果)/.test(w)&&!/我要/.test(w);
 const skill=()=>SK.find(x=>x.k===S.skill);
-const careOthers=()=>!!S.other&&S.other!=='none';
+const careOthers=()=>!!otherOf(S);
 function checks(){return [
  [!!S.greet,'我有選問候的話','寫信先問好，是一種禮貌。'],
  [!!S.skill,'我有選自己做到的好行為','選一個你在社會技巧課學會、而且真的做到的。'],
@@ -262,7 +275,7 @@ function render(){
   const a=$('app');
   if(!S) a.innerHTML=startView();
   else{try{a.innerHTML=[null,writeView,checkView,envView,sendView,replyView][S.step]()}catch(err){console.error(err);a.innerHTML=`<div class="wait"><h2>這一頁出了點問題</h2><p class="sub">請按上面的「1 寫信」回去看看，或重新整理頁面。（${esc(err&&err.message)}）</p></div>`}}
-  if(isT())a.insertAdjacentHTML('beforeend',teacherView());
+  if(isT())a.insertAdjacentHTML(S?'beforeend':'afterbegin',teacherView());
   if(S&&S.step==4&&S.sentAt) runTrack();
   window.scrollTo({top:0});
   save();
@@ -284,14 +297,16 @@ function writeView(){
    <div class="part"><h3><span class="tag">書信內容①</span>這一年我做到的好行為 ${say('這一年，你在社會技巧課學會了什麼好行為？選一個你真的做到的，再自己寫一句。')}</h3>
      <p class="hint">選一個你在社會技巧課學會、而且真的做到的。</p>
      <div class="chips">${SK.map(x=>`<button class="chip ${S.skill===x.k?'on':''}" data-skill="${x.k}">${x.n}</button>`).join('')}</div>
-     <p class="hint" style="margin-top:4px">再自己寫一句：你什麼時候做到的？</p>
-     <input id="f-didX" data-f="didX" value="${esc(S.didX)}" placeholder="例如：下課排隊喝水時，我沒有插隊。"></div>
+     <p class="hint" style="margin-top:4px">再自己寫一句：你什麼時候做到的？信紙上會自動加上「例如，」接在後面。</p>
+     <div class="row" style="flex-wrap:nowrap"><span style="flex:none">例如，</span><input id="f-didX" data-f="didX" value="${esc(S.didX)}" placeholder="下課排隊喝水時，我沒有插隊"></div></div>
    <div class="part"><h3><span class="tag">書信內容②</span>有禮貌地說出想要的禮物 ${say('先寫你想要的禮物，再選一種有禮貌的說法。不要說：我要。')}</h3>
      <p class="hint">先寫你想要的禮物，再選一種有禮貌的說法。</p>
      <input id="f-wishX" data-f="wishX" value="${esc(S.wishX)}" placeholder="例如：一本恐龍書">
      <div class="chips">${WISHT.map((w,i)=>`<button class="chip ${S.wishTpl===i?'on':''}" data-wt="${i}">${esc(w.replace('{x}','……'))}</button>`).join('')}</div></div>
    <div class="part"><h3><span class="tag">書信內容③</span>要不要也為別人許一個願？ ${say('要不要也為家人或同學許一個願望？可以選一個，也可以選不用。')}</h3>
-     <div class="chips">${OTHER.map(o=>`<button class="chip ${S.other===o?'on':''}" data-other="${esc(o)}">${esc(o)}</button>`).join('')}<button class="chip ${S.other==='none'?'on':''}" data-other="none">這次不用</button></div></div>
+     <div class="chips">${OTHER.map(o=>`<button class="chip ${S.other===o?'on':''}" data-other="${esc(o)}">${esc(o)}</button>`).join('')}<button class="chip ${S.other==='none'?'on':''}" data-other="none">這次不用</button></div>
+     <p class="hint" style="margin-top:4px">上面沒有你想說的？自己寫：</p>
+     <div class="row" style="flex-wrap:nowrap"><span style="flex:none">我也希望</span><input id="f-otherX" data-f="otherX" value="${esc(S.otherX)}" placeholder="弟弟的感冒快點好"></div></div>
    <div class="part"><h3><span class="tag">祝福的話</span>選一句祝福的話 ${say('選一句祝福的話。祝，要空兩格；下一行的祝福話要頂格寫。')}</h3><p class="hint">「祝」空兩格；下一行的祝福話要頂格。</p>
      <div class="chips">${mix(BLESS,S.name+'b').map(([,b,i])=>`<button class="chip ${S.bless===i?'on':''}" data-bless="${i}">${b[0]}…${b[1]}</button>`).join('')}</div></div>
    <div class="part"><h3><span class="tag">寫信人</span><span class="tag">寫信日期</span>寫在最後面</h3>
@@ -359,7 +374,7 @@ function runTrack(){
     if(at<=elapsed){if(t>elapsed)fn()} else timers.push(setTimeout(fn,(at-elapsed)*1000));
   });
   const fin=()=>{TRACK.forEach((s,j)=>$('tk'+j).className='tk done');mv(1);ding(2);S.read=true;save();
-    $('afterSend').innerHTML=D.mode==='now'
+    $('afterSend').innerHTML=mode()==='now'||isRel(S)
      ?`<p style="font-size:22px"><b>聖誕老公公已經讀到你的信了！</b></p><p>他的回信送回來了，快去信箱看看。</p><button class="big" data-act="next">打開信箱</button>`
      :`<p style="font-size:22px"><b>聖誕老公公已經讀到你的信了！</b></p><p>北極很遠，回信要坐雪橇慢慢送回來。<br>等老師說「信箱有信了」，再來打開信箱喔！</p>${isT()?'<p class="sub" style="font-size:15px">（老師：到頁面最下方「老師設定」按「信箱有信了」，或把回信方式改成「馬上回信」。）</p>':''}`;
     try{$('afterSend').scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}};
@@ -388,7 +403,7 @@ const GIFT=[g=>`你想要的${g}，你用很有禮貌的話告訴我了，我已
 const pf=()=>PF[S.name]||null;
 function replyText(){
   const k=skill(),nm=S.name,dx=S.didX.trim().replace(/[。！!，,\s]+$/,''),g=S.wishX.trim()||'禮物',ow=careOthers(),P=pf(),ix=P?P.i:hsh(nm)%4;
-  const who=ow?(S.other.match(/希望(.+?)(工作|身體|每天|都)/)||[])[1]:'';
+  const who=ow?(otherOf(S).match(/希望(.+?)(工作|身體|每天|都)/)||[])[1]:'';
   return {h:`親愛的${nm}：`,ps:[
    OPEN[ix],
    DID[ix](k?k.n:'新的好行為',dx.length>40?dx.slice(0,40)+'……':dx,k?k.p:''),
@@ -399,7 +414,7 @@ function replyText(){
 }
 function replyView(){
   if(!S.read){S.step=4;return sendView()}
-  if(D.mode!=='now'&&!S.released) return `<div class="wait">${MAILBOX.replace('寄往北極','信箱')}<h2>信箱還是空的</h2><p class="sub">聖誕老公公的回信還在雪橇上，等老師說「信箱有信了」喔！</p>${isT()?'<p class="sub" style="font-size:15px">（老師：到頁面最下方「老師設定」按「信箱有信了」，或把回信方式改成「馬上回信」。）</p>':''}<button class="ghost" data-act="home">回到名單</button></div>`;
+  if(mode()!=='now'&&!isRel(S)&&!VIEW) return `<div class="wait">${MAILBOX.replace('寄往北極','信箱')}<h2>信箱還是空的</h2><p class="sub">聖誕老公公的回信還在雪橇上，等老師說「信箱有信了」喔！</p>${isT()?'<p class="sub" style="font-size:15px">（老師：到頁面最下方「老師設定」按「信箱有信了」，或把回信方式改成「馬上回信」。）</p>':''}<button class="ghost" data-act="home">回到名單</button></div>`;
   const r=replyText(),k=skill()||SK[2],M=(pf()||{}).m||k.m;earn(3);
   const rows=[['','稱呼',esc(r.h)],...r.ps.map((t,i)=>['in',i==0?'問候的話':i==1?'書信內容':'',esc(t)]),['in','祝福的話',r.b[0]],['','',r.b[1]],['r','寫信人',r.s],['r','寫信日期',r.d]];
   return `<h2>聖誕老公公回信了！</h2><p class="sub">${say([r.h.replace('：',''),...r.ps,...r.b,r.s].join('。'))}</p>
@@ -411,22 +426,29 @@ function replyView(){
     <div class="row"><button class="ghost" data-act="labels">${labels?'藏起提示':'顯示提示'}</button><button class="ghost" data-act="showmine">看我寄出的信</button><button class="ghost" data-act="home">回到名單</button></div>
     <div id="mine"></div></div></div>`;
 }
+function stOf(L){return L.step>=5?'已收到回信':L.read?(isRel(L)||mode()==='now'?'回信已放出，還沒打開':'聖誕老公公讀完了，等老師放信'):L.sentAt?'信在路上':'寫到第 '+(L.step||1)+' 步'}
 function teacherView(){
-  const names=Object.keys(D.L);
-  return `<details class="t" ${D._open?'open':''} id="tdet"><summary>老師設定與收件簿</summary>
-   <div class="row" style="margin:10px 0"><label>學校名稱（信封上會出現）<input id="t-school" value="${esc(D.school)}" placeholder="例如：○○國小"></label></div>
+  if(!SRV&&!SRVERR&&!loadT.busy){loadT.busy=1;loadT().finally(()=>loadT.busy=0)}
+  const names=Object.keys(D.L),SL=SRV?SRV.L||{}:{},sn=Object.keys(SL),m=mode(),wait=sn.filter(n=>SL[n].read&&!isRel(SL[n])).length;
+  const cloud=SRV?`<h3 style="margin:14px 0 6px">全班的信（雲端，任何裝置都看得到）</h3>
+   <div class="row" style="margin:6px 0"><b>回信方式：</b><button class="${m==='now'?'big':'ghost'}" data-smode="now" style="font-size:17px">寄到北極後馬上回信</button><button class="${m==='later'?'big':'ghost'}" data-smode="later" style="font-size:17px">等老師按「信箱有信了」</button></div>
+   ${m==='later'?`<button class="big" data-act="srel">信箱有信了！放出全班的回信${wait?`（${wait} 封在等）`:''}</button>`:''}
+   <div class="tl">${sn.length?sn.map(n=>`<div class="row"><span><b>${esc(n)}</b>　${stOf(SL[n])}</span><span class="row"><button class="ghost" data-sopen="${esc(n)}">看信</button></span></div>`).join(''):'<p class="sub">還沒有學生寄信。</p>'}</div>
+   <button class="ghost" data-act="srefresh">重新整理收件簿</button>`:`<p class="sub" style="color:var(--red2)">${SRVERR?esc(SRVERR):'正在讀取雲端收件簿……'}</p>`;
+  return `<details class="t" open id="tdet"><summary>老師設定與收件簿</summary>${cloud}
+   <h3 style="margin:22px 0 6px">這台裝置的設定</h3>
    <div class="row" style="margin:10px 0"><label>學生名單（用逗號分開；學生按自己的名字開始，不用打字）<input id="t-kids" value="${esc(D.kids.join('，'))}" placeholder="小明，小華，小美，小強"></label><button class="ghost" data-act="savekids">存名單</button></div>
-   <div class="row" style="margin:10px 0"><b>回信方式：</b><button class="${D.mode==='now'?'big':'ghost'}" data-mode="now" style="font-size:17px">寄到北極後馬上回信</button><button class="${D.mode==='later'?'big':'ghost'}" data-mode="later" style="font-size:17px">等老師按「信箱有信了」</button></div>
    <div class="row" style="margin:10px 0"><b>送信速度：</b>${[[.5,'快（約 9 秒）'],[1,'一般（約 18 秒）'],[3,'慢（約 1 分鐘）']].map(([v,t])=>`<button class="${D.speed==v?'big':'ghost'}" data-speed="${v}" style="font-size:17px">${t}</button>`).join('')}</div>
-   ${D.mode==='later'?`<button class="big" data-act="release">信箱有信了！（放出這台裝置上所有回信）</button>`:''}
-   <div class="tl">${names.length?names.map(n=>{const L=D.L[n];return `<div class="row"><span><b>${esc(n)}</b>　${L.step>=5?'已收到回信':L.sentAt?'已寄出':'寫到第 '+L.step+' 步'}</span><span class="row"><button class="ghost" data-open="${esc(n)}">打開</button><button class="ghost" data-del="${esc(n)}">清除</button></span></div>`}).join(''):'<p class="sub">這台裝置還沒有學生寫信。</p>'}</div>
-   <p class="sub" style="font-size:15px">只有網址最後加上 #teacher、而且這台裝置用老師密碼登入過學習島，才看得到這一區；學生直接打開不會看到。設定與收件簿每台裝置各自記錄。四位學生各用一台裝置就能同時寫；只有一台時，也可以在名單裡輪流切換。</p></details>`;
+   ${SRV?'':`<div class="row" style="margin:10px 0"><b>回信方式（只限這台）：</b><button class="${D.mode==='now'?'big':'ghost'}" data-mode="now" style="font-size:17px">馬上回信</button><button class="${D.mode==='later'?'big':'ghost'}" data-mode="later" style="font-size:17px">等老師放信</button></div>${D.mode==='later'?`<button class="big" data-act="release">信箱有信了！（只放這台裝置）</button>`:''}`}
+   <div class="tl">${names.length?names.map(n=>{const L=D.L[n];return `<div class="row"><span><b>${esc(n)}</b>　${stOf(L)}（這台）</span><span class="row"><button class="ghost" data-open="${esc(n)}">打開</button><button class="ghost" data-del="${esc(n)}">清除這台的信</button></span></div>`}).join(''):''}</div>
+   <p class="sub" style="font-size:15px">老師從學習島老師畫面的「老師：聖誕信」按鈕進來就會看到這一區，學生畫面看不到。</p></details>`;
 }
 
 /* ---------- events ---------- */
 function updPaper(){const p=$('paper');if(p)p.innerHTML=letterHTML(S)}
 document.addEventListener('input',e=>{
   const f=e.target.dataset.f;if(!f||!S)return;S[f]=e.target.tagName==='SELECT'?+e.target.value:e.target.value;
+  if(f==='otherX'&&S.otherX.trim()){S.other='';document.querySelectorAll('[data-other]').forEach(c=>c.classList.remove('on'))}
   updPaper();save();
 });
 document.addEventListener('change',e=>{
@@ -441,7 +463,7 @@ document.addEventListener('click',e=>{
   if(b.id==='flyEnv'){drop();return}
   if(d.kid){openKid(d.kid);return}
   if(d.wt!==undefined&&!S.wishX.trim()){toast('先在上面寫你想要的禮物');$('f-wishX').focus();return}
-  if(d.greet!==undefined||d.bless!==undefined||d.skill||d.other||d.wt!==undefined){if(d.greet!==undefined)S.greet=d.greet;else if(d.bless!==undefined)S.bless=+d.bless;else if(d.skill)S.skill=d.skill;else if(d.other)S.other=d.other;else S.wishTpl=+d.wt;b.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));updPaper();save();return}
+  if(d.greet!==undefined||d.bless!==undefined||d.skill||d.other||d.wt!==undefined){if(d.greet!==undefined)S.greet=d.greet;else if(d.bless!==undefined)S.bless=+d.bless;else if(d.skill)S.skill=d.skill;else if(d.other){S.other=d.other;S.otherX='';const ox=$('f-otherX');if(ox)ox.value=''}else S.wishTpl=+d.wt;b.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));updPaper();save();return}
   if(d.paper){S.paper=d.paper;render();return}
   if(d.quiz){S.quiz=+d.quiz;if(S.quiz===1)ding(1);render();return}
   if(d.feel){S.feel=d.feel;render();return}
@@ -451,21 +473,25 @@ document.addEventListener('click',e=>{
   if(d.slot){placeCard(d.slot,b);return}
   if(d.tick){const i=+d.tick;S.ticks=S.ticks.includes(i)?S.ticks.filter(x=>x!==i):[...S.ticks,i];if(S.ticks.includes(i))ding(0);render();return}
   if(d.mode){D.mode=d.mode;render();return}
+  if(d.smode){loadT({a:'sset',mode:d.smode});return}
+  if(d.sopen&&SRV){VIEW=true;D.cur='';S=Object.assign(blank(d.sopen),SRV.L[d.sopen]);S.step=S.read&&(isRel(S)||mode()==='now')?5:Math.min(S.step||1,3);render();return}
   if(d.speed){D.speed=+d.speed;render();return}
   if(d.open){openKid(d.open);return}
   if(d.del){delete D.L[d.del];if(S&&S.name===d.del)S=null;D.cur='';save();render();return}
   const a=d.act;
   if(a==='newkid'){const n=$('nm').value.trim();if(!n){toast('請先寫上名字');return}if(!D.kids.includes(n))D.kids.push(n);openKid(n)}
-  if(a==='home'){S=null;D.cur='';render()}
+  if(a==='home'){S=null;VIEW=false;D.cur='';render()}
+  if(a==='srel'){loadT({a:'sset',rel:1}).then(()=>{ding(2);toast('信箱有信了！全班的回信都放出去了')})}
+  if(a==='srefresh'){loadT()}
   if(a==='next'){if(S.step===1&&!S.skill&&!S.wishX.trim()){toast('先把信寫一寫喔');return}S.step++;render()}
   if(a==='back'){S.step--;render()}
   if(a==='labels'){labels=!labels;const y=scrollY;render();scrollTo(0,y)}
-  if(a==='readletter'){speak(['親愛的聖誕老公公',S.greet,skOf(S),S.didX,wishOf(S),S.other!=='none'?S.other:'',...(BLESS[S.bless]||[]),S.name+'上',dateOf(S)].filter(Boolean).join('。'))}
+  if(a==='readletter'){speak(['親愛的聖誕老公公',S.greet,skOf(S),didOf(S),wishOf(S),otherOf(S),...(BLESS[S.bless]||[]),S.name+'上',dateOf(S)].filter(Boolean).join('。'))}
   if(a==='savekids'){D.kids=$('t-kids').value.split(/[,，、\s]+/).map(s=>s.trim()).filter(Boolean);save();render()}
   if(a==='release'){Object.values(D.L).forEach(L=>{if(L.read)L.released=true});if(S&&S.read)S.released=true;ding(2);toast('信箱有信了！');save();render()}
   if(a==='showmine'){$('mine').innerHTML=letterHTML(S,true)}
 });
-function openKid(n){D.cur=n;S=Object.assign(blank(n),D.L[n]||{});envPick=null;render()}
+function openKid(n){VIEW=false;D.cur=n;S=Object.assign(blank(n),D.L[n]||{});envPick=null;render()}
 function placeCard(slot,el){
   if(S.env[slot])return;
   if(!envPick){toast(slot==='stamp'?'先選一張郵票':'先點右邊的卡片');return}
@@ -486,7 +512,7 @@ const snowR=new ResizeObserver(rs);snowR.observe(document.body);
 (function fall(){cx.clearRect(0,0,cv.width,cv.height);cx.fillStyle='rgba(200,215,230,.7)';fl.forEach(p=>{p.y+=p.s;p.x+=Math.sin(p.y/40)*.3;if(p.y>cv.height){p.y=-5;p.x=Math.random()*cv.width}cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill()});requestAnimationFrame(fall)})();
 
 /* ---------- boot ---------- */
-function start(h){load();if(h&&h.D)D=Object.assign(D,h.D);S=D.cur?Object.assign(blank(D.cur),D.L[D.cur]||{}):null;render()}
+function start(h){pull();load();if(h&&h.D)D=Object.assign(D,h.D);S=D.cur?Object.assign(blank(D.cur),D.L[D.cur]||{}):null;render()}
 window.claude?.hot?.snapshot?.(()=>({D:(save(),D)}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }

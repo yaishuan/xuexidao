@@ -208,7 +208,7 @@ const CONJ=/^(例如|比如|像是|像|有一次|因為|所以|而且|還有|然
 const cut=x=>String(x||'').trim().replace(/^[，,。\s]+|[。！!？?，,、\s]+$/g,'');
 /* 自己寫的一句：「（什麼時候）的時候，我（做了什麼）」 */
 const didSent=L=>{if(cut(L.didW)||cut(L.didD)||!cut(L.didX)){const w=cut(L.didW).replace(/^(在|當)/,'').replace(/(的時候|時候|的時|時)$/,''),d=cut(L.didD).replace(/^我/,'');if(!d)return '';return (w?w+'的時候，':'')+'我'+d}let d=cut(L.didX);return d};
-const didOf=L=>{const d=didSent(L);if(!d)return '';if(cut(L.didW)||cut(L.didD))return '例如，'+d+'。';return (CONJ.test(d)?(/^我/.test(d)?'例如，':''):'例如，')+d+'。'};
+const didOf=L=>{const d=didSent(L);if(!d)return '';if(cut(L.didW)||cut(L.didD))return '還有，'+d+'。';return (CONJ.test(d)?(/^我/.test(d)?'例如，':''):'例如，')+d+'。'};
 const otherOf=L=>{const x=(L.otherX||'').trim().replace(/^我?也?希望/,'').replace(/[。！!，,\s]+$/,'');return x?'我也希望'+x+'。':(L.other&&L.other!=='none'?L.other:'')};
 const dateOf=L=>L.mon&&L.day?zhn(+L.mon)+'月'+zhn(+L.day)+'日':'';
 let D={kids:['邱宇翔','王柏皓','謝秉軒','郭旭禮'],cur:'',school:'',speed:1,mode:'now',L:{}};
@@ -272,7 +272,7 @@ const careOthers=()=>!!otherOf(S);
 function checks(){return [
  [!!S.greet,'我有選問候的話','寫信先問好，是一種禮貌。'],
  [!!S.skill,'我有選自己做到的好行為','選一個你在社會技巧課學會、而且真的做到的。'],
- [(cut(S.didW).length>=2&&cut(S.didD).length>=2)||(!cut(S.didD)&&cut(S.didX).length>=2),'我有自己寫一句話','自己寫一句：什麼時候？你做了什麼？兩格都要寫喔。'],
+ [cut(S.didD).length>=2||(!cut(S.didD)&&cut(S.didX).length>=2),'我有自己寫一句話','自己寫一句：你還做到了什麼好事？'],
  [!!wishOf(S),'我用有禮貌的話說出想要的禮物','寫上禮物，再選一種有禮貌的說法。'],
  [S.bless>=0,'我有選祝福的話','「祝」空兩格；下一行的祝福話要頂格。'],
  [!!dateOf(S),'我有選寫信日期','選一選今天是幾月幾日。']]}
@@ -314,9 +314,9 @@ function writeView(){
    <div class="part"><h3><span class="tag">書信內容①</span>這一年我做到的好行為 ${say('這一年，你在社會技巧課學會了什麼好行為？選一個你真的做到的，再自己寫一句。')}</h3>
      <p class="hint">選一個你在社會技巧課學會、而且真的做到的。</p>
      <div class="chips">${SK.map(x=>`<button class="chip ${S.skill===x.k?'on':''}" data-skill="${x.k}">${x.n}</button>`).join('')}</div>
-     <p class="hint" style="margin-top:4px">再自己寫一句：<b>什麼時候</b>？你<b>做了什麼</b>？要跟上面選的好行為有關喔。</p>
-     ${(()=>{const e=(skill()||{}).ex||['下課排隊喝水','沒有插隊，在後面等'];return `<div class="row" style="flex-wrap:nowrap;margin-bottom:6px"><span style="flex:none">例如，</span><input id="f-didW" data-f="didW" value="${esc(S.didW||'')}" placeholder="${esc(e[0])}" aria-label="什麼時候"><span style="flex:none">的時候，</span></div>
-     <div class="row" style="flex-wrap:nowrap"><span style="flex:none">我</span><input id="f-didD" data-f="didD" value="${esc(S.didD||'')}" placeholder="${esc(e[1])}" aria-label="做了什麼"><span style="flex:none">。</span></div>`})()}</div>
+     <p class="hint" style="margin-top:4px">再自己寫一句：<b>你還做到了什麼好事？</b>想寫什麼都可以，不用跟上面選的一樣。什麼時候做到的，可以寫也可以不寫。</p>
+     <div class="row" style="flex-wrap:nowrap;margin-bottom:6px"><span style="flex:none">還有，</span><input id="f-didW" data-f="didW" value="${esc(S.didW||'')}" placeholder="下課（可以不寫）" aria-label="什麼時候（可以不寫）"><span style="flex:none">的時候，</span></div>
+     <div class="row" style="flex-wrap:nowrap"><span style="flex:none">我</span><input id="f-didD" data-f="didD" value="${esc(S.didD||'')}" placeholder="主動跟同學打招呼" aria-label="我做到的事"><span style="flex:none">。</span></div></div>
    <div class="part"><h3><span class="tag">書信內容②</span>有禮貌地說出想要的禮物 ${say('先寫你想要的禮物，再選一種有禮貌的說法。不要說：我要。')}</h3>
      <p class="hint">先寫你想要的禮物，再選一種有禮貌的說法。</p>
      <input id="f-wishX" data-f="wishX" value="${esc(S.wishX)}" placeholder="例如：一本恐龍書">
@@ -413,10 +413,10 @@ const PF={
   m:'這星期遇到老師時，主動說一次「老師好」；玩完遊戲跟同學說「謝謝你陪我玩」。'}};
 const OPEN=['收信平安！你的信一送到北極，就像一陣快樂的旋風，小精靈們都搶著要看呢！','收信平安！你的信寫得工工整整，我戴上老花眼鏡，一個字一個字慢慢讀完了。','收信平安！雪橇把你的信送到我手上時，我正在喝熱可可，讀完以後，心裡也暖暖的。','收信平安！北極今天下著大雪，小精靈把你的信放在壁爐旁邊，我一打開就看得好開心。'];
 const DID=[
- (n,d,p)=>d?`你告訴我，你做到了「${n}」：${d}。${p}`:`你告訴我，你做到了「${n}」。${p}`,
- (n,d,p)=>d?`讀到「${d}」這一句，我開心得連鬍子都翹起來了！${p}`:`知道你學會了「${n}」，我開心得連鬍子都翹起來了！${p}`,
+ (n,d,p)=>`你告訴我，你做到了「${n}」。${p}${d?`你還告訴我：「${d}。」真是越來越棒了！`:''}`,
+ (n,d,p)=>d?`知道你學會了「${n}」，又讀到「${d}」這一句，我開心得連鬍子都翹起來了！${p}`:`知道你學會了「${n}」，我開心得連鬍子都翹起來了！${p}`,
  (n,d,p)=>`我已經把你的好行為「${n}」寫進「好孩子大本子」了${d?`，旁邊還記著：${d}`:''}。${p}`,
- (n,d,p)=>d?`你說：「${d}。」這就是「${n}」最好的樣子！${p}`:`「${n}」說起來簡單，做起來不容易，你做到了！${p}`];
+ (n,d,p)=>`「${n}」說起來簡單，做起來不容易，你做到了！${d?`你還說：「${d}。」我都記住了！`:''}${p}`];
 const GIFT=[g=>`你想要的${g}，你用很有禮貌的話告訴我了，我已經寫進大本子裡。`,g=>`至於${g}，你說得好有禮貌，小精靈們已經仔細記下來了。`,g=>`你說希望能收到${g}，我已經把它寫在我的禮物清單上。`,g=>`你很有禮貌地說出想要的${g}，我已經請小精靈記在大本子裡了。`];
 const pf=()=>PF[S.name]||null;
 function replyText(){
